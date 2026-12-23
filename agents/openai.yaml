@@ -1,0 +1,6 @@
+interface:
+  display_name: "Figma 瀑布砖块策划文档"
+  short_description: "根据功能框架、原型与目标位置生成可跳转的 Figma 策划文档"
+  default_prompt: "使用 $figma-flow-prd，根据我提供的功能框架、原型链接和目标位置，直接在 Figma 生成策划文档。"
+policy:
+  allow_implicit_invocation: true

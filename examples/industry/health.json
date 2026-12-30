@@ -64,5 +64,142 @@
         ]
       }
     }
-  ]
+  ],
+  "prototype": {
+    "start": "view",
+    "additionalStarts": [
+      "failed"
+    ],
+    "states": [
+      {
+        "key": "view",
+        "rule": 2,
+        "name": "Change visit",
+        "links": [
+          {
+            "key": "change",
+            "row": 1,
+            "to": "edit"
+          },
+          {
+            "key": "submit",
+            "layer": "主操作",
+            "to": "saved"
+          }
+        ]
+      },
+      {
+        "key": "edit",
+        "name": "Select time",
+        "ui": {
+          "title": "Change visit",
+          "summary": [
+            1,
+            "Current appointment",
+            "Tue, 9:30 am"
+          ],
+          "rows": [
+            [
+              2,
+              "New time",
+              "Fri, 10:00 am"
+            ],
+            [
+              0,
+              "Location",
+              "West Clinic"
+            ]
+          ],
+          "primary": [
+            3,
+            "Confirm change"
+          ]
+        },
+        "links": [
+          {
+            "key": "change",
+            "row": 1,
+            "to": "view"
+          },
+          {
+            "key": "submit",
+            "layer": "主操作",
+            "to": "updated"
+          }
+        ]
+      },
+      {
+        "key": "saved",
+        "name": "Visit confirmed",
+        "ui": {
+          "title": "Visit confirmed",
+          "summary": [
+            2,
+            "New time",
+            "Thu, 2:00 pm"
+          ],
+          "rows": [],
+          "primary": [
+            0,
+            "Change again"
+          ]
+        },
+        "links": [
+          {
+            "key": "submit",
+            "layer": "主操作",
+            "to": "view"
+          }
+        ]
+      },
+      {
+        "key": "updated",
+        "name": "Visit confirmed",
+        "ui": {
+          "title": "Visit confirmed",
+          "summary": [
+            0,
+            "New time",
+            "Fri, 10:00 am"
+          ],
+          "rows": [],
+          "primary": [
+            0,
+            "Change again"
+          ]
+        },
+        "links": [
+          {
+            "key": "submit",
+            "layer": "主操作",
+            "to": "edit"
+          }
+        ]
+      },
+      {
+        "key": "failed",
+        "name": "Save failed",
+        "ui": {
+          "title": "Save failed",
+          "summary": [
+            0,
+            "New time",
+            "Fri, 10:00 am"
+          ],
+          "rows": [],
+          "primary": [
+            0,
+            "Retry"
+          ]
+        },
+        "links": [
+          {
+            "key": "submit",
+            "layer": "主操作",
+            "to": "updated"
+          }
+        ]
+      }
+    ]
+  }
 }

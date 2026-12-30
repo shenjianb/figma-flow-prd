@@ -13,7 +13,15 @@ class Node {
  resizeWithoutConstraints(w,h){this.resize(w,h)}
  findAll(fn){return (this.children||[]).flatMap(c=>[...(fn(c)?[c]:[]),...c.findAll(fn)])}
  findOne(fn){return this.findAll(fn)[0]}
- clone(){const n=new Node(this.type);Object.assign(n,this,{id:n.id,parent:null,children:[]});for(const c of this.children||[])n.appendChild(c.clone());return n}
+ clone(){const n=new Node(this.type);Object.assign(n,this,{id:n.id,parent:null,children:[],data:{...this.data}});for(const c of this.children||[])n.appendChild(c.clone());return n}
+ async getInteractionsAsync(){return this.wires||[]}
+ getRangeAllFontNames(){return [this.fontName]}
+ async createInteractionAsync(opts){const w={id:'i'+ ++uid,...opts};(this.wires||=[]).push(w);return w}
+ async updateActionAsync({interactionId,index,patch}){
+   const {actionType,...fields}=patch
+   this.wires=this.wires.map(w=>w.id===interactionId?{...w,actions:w.actions.map((a,i)=>i===index?{...a,...fields}:a)}:w)
+ }
+ async updateInteractionAsync({interactionId,trigger}){this.wires=this.wires.map(w=>w.id===interactionId?{...w,trigger}:w)}
  createSlot(){const s=new Node('SLOT');this.appendChild(s);return s}
  createInstance(){const n=this.clone();n.type='INSTANCE';return n}
  get width(){this.layout();return this.w}
@@ -49,6 +57,7 @@ class Node {
  }
 }
 const page=new Node('PAGE'),figma={currentPage:page,loadFontAsync:async()=>{},listAvailableFontsAsync:async()=>['Regular','Bold'].map(style=>({fontName:{family:'Noto Sans SC',style}}))}
+figma.getNodeByIdAsync=async id=>page.findOne(n=>n.id===id)
 for(const name of ['Frame','Text','Section','Component','Ellipse','Polygon'])figma['create'+name]=()=>new Node(name.toUpperCase())
 const ctx=vm.createContext({figma})
 for(const p of ['flow','publisher'])vm.runInContext(fs.readFileSync('plugins/'+p+'/code.js','utf8').split('figma.showUI(__html__,{width:470')[0],ctx)

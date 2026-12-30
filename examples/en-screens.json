@@ -73,5 +73,73 @@
     2,
     2,
     3
-  ]
+  ],
+  "prototype": {
+    "start": "route",
+    "additionalStarts": [
+      "failed"
+    ],
+    "states": [
+      {
+        "key": "route",
+        "rule": 2,
+        "name": "Route details",
+        "links": [
+          {
+            "key": "save",
+            "layer": "Button",
+            "to": "library"
+          }
+        ]
+      },
+      {
+        "key": "library",
+        "name": "Library",
+        "links": [
+          {
+            "key": "submit",
+            "layer": "Button",
+            "to": "route"
+          }
+        ],
+        "rule": 2,
+        "text": [
+          {
+            "layer": "UI",
+            "from": "TRAIL   /   07",
+            "value": "LIBRARY · SAVED"
+          },
+          {
+            "layer": "Save",
+            "value": "Remove from library",
+            "center": true
+          }
+        ]
+      },
+      {
+        "key": "failed",
+        "name": "Save failed",
+        "links": [
+          {
+            "key": "submit",
+            "layer": "Button",
+            "to": "library"
+          }
+        ],
+        "rule": 2,
+        "text": [
+          {
+            "layer": "UI",
+            "from": "TRAIL   /   07",
+            "value": "SAVE FAILED · TRY AGAIN"
+          },
+          {
+            "layer": "Save",
+            "value": "Retry",
+            "center": true
+          }
+        ]
+      }
+    ]
+  }
 }

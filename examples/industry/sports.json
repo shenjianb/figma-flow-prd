@@ -75,5 +75,142 @@
         ]
       ]
     }
-  ]
+  ],
+  "prototype": {
+    "start": "view",
+    "additionalStarts": [
+      "failed"
+    ],
+    "states": [
+      {
+        "key": "view",
+        "rule": 2,
+        "name": "每周跑量",
+        "links": [
+          {
+            "key": "change",
+            "row": 1,
+            "to": "edit"
+          },
+          {
+            "key": "submit",
+            "layer": "主操作",
+            "to": "saved"
+          }
+        ]
+      },
+      {
+        "key": "edit",
+        "name": "修改跑量",
+        "ui": {
+          "title": "每周跑量",
+          "summary": [
+            1,
+            "本周已跑",
+            "12.8 km"
+          ],
+          "rows": [
+            [
+              2,
+              "目标距离",
+              "25 km"
+            ],
+            [
+              0,
+              "计量单位",
+              "公里"
+            ]
+          ],
+          "primary": [
+            3,
+            "保存目标"
+          ]
+        },
+        "links": [
+          {
+            "key": "change",
+            "row": 1,
+            "to": "view"
+          },
+          {
+            "key": "submit",
+            "layer": "主操作",
+            "to": "updated"
+          }
+        ]
+      },
+      {
+        "key": "saved",
+        "name": "目标已保存",
+        "ui": {
+          "title": "目标已保存",
+          "summary": [
+            2,
+            "目标距离",
+            "20 km"
+          ],
+          "rows": [],
+          "primary": [
+            0,
+            "继续调整"
+          ]
+        },
+        "links": [
+          {
+            "key": "submit",
+            "layer": "主操作",
+            "to": "view"
+          }
+        ]
+      },
+      {
+        "key": "updated",
+        "name": "目标已保存",
+        "ui": {
+          "title": "目标已保存",
+          "summary": [
+            0,
+            "目标距离",
+            "25 km"
+          ],
+          "rows": [],
+          "primary": [
+            0,
+            "继续调整"
+          ]
+        },
+        "links": [
+          {
+            "key": "submit",
+            "layer": "主操作",
+            "to": "edit"
+          }
+        ]
+      },
+      {
+        "key": "failed",
+        "name": "保存失败",
+        "ui": {
+          "title": "保存失败",
+          "summary": [
+            0,
+            "目标距离",
+            "25 km"
+          ],
+          "rows": [],
+          "primary": [
+            0,
+            "重试"
+          ]
+        },
+        "links": [
+          {
+            "key": "submit",
+            "layer": "主操作",
+            "to": "updated"
+          }
+        ]
+      }
+    ]
+  }
 }

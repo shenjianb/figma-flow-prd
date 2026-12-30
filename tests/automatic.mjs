@@ -20,7 +20,7 @@ for(const name of ['en-screens','zh-screens','zh-text','en-text']){
   const payload=JSON.stringify(doc)
   let offset=0
   const result=await flowPRD({
-    read,data,sectionId:doc.sectionId,
+    read,data,sectionId:doc.sectionId,prototype:false,
     useFigma:async code=>{
       assert(code.includes('PublisherCore.snapshot'))
       assert(!code.includes('figma.showUI'))

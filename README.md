@@ -1,6 +1,8 @@
 # Flow PRD
 
-把需求写成可编辑的 Figma 方案，交付一份能离线阅读的 HTML。**无需手动安装 Skill 或 Figma 插件。**
+把需求写成可编辑的 Figma 方案，自动生成可点击的原型和离线 HTML。**无需手动安装 Skill 或 Figma 插件。**
+
+首版完成后即可演示。以后让 Agent 修改方案时，[交互原型](docs/prototype.md) 会一起更新，保留原来的演示入口。手动编辑画布后，在下次运行 Skill 时同步。
 
 中文 · [English](README.en.md)　｜　[下载含 HTML 样例的 ZIP](https://github.com/shenjianb/figma-flow-prd/archive/refs/heads/main.zip)
 
@@ -10,7 +12,7 @@
 
 ```text
 使用 https://github.com/shenjianb/figma-flow-prd 的自动模式。
-根据我提供的功能框架生成方案，返回 Figma 链接和验证过的离线 HTML。
+根据我提供的功能框架生成方案，返回 Figma 方案链接、原型演示入口和验证过的离线 HTML。
 目标位置：[Figma 链接]　原型：[可省略]　语言：[中文或其他语言]
 ```
 

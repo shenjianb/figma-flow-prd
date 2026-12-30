@@ -73,5 +73,73 @@
     2,
     2,
     3
-  ]
+  ],
+  "prototype": {
+    "start": "route",
+    "additionalStarts": [
+      "failed"
+    ],
+    "states": [
+      {
+        "key": "route",
+        "rule": 2,
+        "name": "路线详情",
+        "links": [
+          {
+            "key": "save",
+            "layer": "Button",
+            "to": "library"
+          }
+        ]
+      },
+      {
+        "key": "library",
+        "name": "路线库",
+        "links": [
+          {
+            "key": "submit",
+            "layer": "Button",
+            "to": "route"
+          }
+        ],
+        "rule": 2,
+        "text": [
+          {
+            "layer": "UI",
+            "from": "TRAIL   /   07",
+            "value": "路线库 · 已收藏"
+          },
+          {
+            "layer": "Save",
+            "value": "移除收藏",
+            "center": true
+          }
+        ]
+      },
+      {
+        "key": "failed",
+        "name": "收藏失败",
+        "links": [
+          {
+            "key": "submit",
+            "layer": "Button",
+            "to": "library"
+          }
+        ],
+        "rule": 2,
+        "text": [
+          {
+            "layer": "UI",
+            "from": "TRAIL   /   07",
+            "value": "收藏失败 · 请重试"
+          },
+          {
+            "layer": "Save",
+            "value": "重试",
+            "center": true
+          }
+        ]
+      }
+    ]
+  }
 }

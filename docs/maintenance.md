@@ -16,6 +16,7 @@
 ```sh
 npx --yes esbuild@0.25.12 plugins/adaptive/code.ts plugins/aim/code.ts --outbase=plugins --outdir=plugins --target=es2017 --charset=utf8
 node tests/fixture.cjs
+node tests/prototype.cjs
 node tests/automatic.mjs
 node tests/preview.cjs
 ```

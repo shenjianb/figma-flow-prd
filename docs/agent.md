@@ -22,7 +22,8 @@ Local preflight launches an isolated browser and checks Node, publisher resource
 
 ### 2　准备 · Prepare
 
-- 读取 [SKILL.md](../SKILL.md) 和 [数据格式](format.md)，按目标确认文件、页面、原型和范围。复用会话中已有的资料。只缺原型时继续写文字方案。没有业务需求时先确认目标，勿向任意文件写演示数据。
+- 读取 [SKILL.md](../SKILL.md)、[数据格式](format.md) 和 [原型同步流程](prototype.md)。复用会话资料。缺少参考图时按行业配色生成前端示意。方案完成后生成可交互原型，修订时同步原有原型。勿向任意文件写演示数据。
+- Follow the [prototype workflow](prototype.md) after writing the spec and before exporting. Generate missing UI from the brief, then create or update the native interactions on every revision.
 - Read the skill and schema. Resolve the target file, page and optional prototype from context. Never write sample content into a user's project. One spec per requested language.
 - 在临时工作目录检出仓库并审阅脚本。无需安装 Skill、开发插件、npm 依赖或个人访问令牌。需要能执行 Figma Plugin API 的已授权连接、Node 22.4+ 和本地 Chromium、Chrome 或 Edge。浏览器不在标准路径时由 Agent 设置 BROWSER_PATH。默认正文使用 Noto Sans SC Regular 和 Bold，发布器内置导出字体。
 - Check out and review the scripts in a temporary workspace. Use an authenticated Figma connection with Plugin API execution, Node 22.4+ and a local Chromium, Chrome or Edge. Set BROWSER_PATH for nonstandard installations. No desktop plugins, npm install or personal access token required. Use the bundled Noto Sans SC export font for the automatic path.

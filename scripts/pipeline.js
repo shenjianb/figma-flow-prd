@@ -1,11 +1,15 @@
 // Host-independent orchestration. The adapter supplies file reads, Figma access
 // and local publishing. No Figma desktop UI, plugin installation or token.
-async function flowPRD({read, useFigma, publish, data, pageId, sectionId, runId, onSection, scale=1,demo=false,lang='zh'}){
+async function flowPRD({read, useFigma, publish, data, pageId, sectionId, runId, onSection, scale=1,demo=false,lang='zh',prototype,allowPrune=false}){
   if(demo){
     if(data||sectionId||pageId)throw Error('Demo uses a separate page. Omit data, pageId and sectionId.')
     data=JSON.parse(await read('examples/'+(lang==='en'?'en':'zh')+'-screens.json'))
   }
   if(typeof useFigma!=='function')throw Error('Figma executor missing. Use node scripts/flow.mjs demo for offline preview.')
+  const plan=prototype===undefined ? data?.prototype : prototype
+  if(!sectionId && plan===undefined && !data?.textOnly &&
+    data?.rules?.some(r=>r.ui?.primary || r.screens?.length || r.kind==='frontend'))
+    throw Error('Prepare data.prototype from the frontend rules. For a static reference explicitly use prototype:false.')
   const before=(code,token)=>{
     if(!code.includes(token))throw Error('Unrecognized plugin build: '+token)
     return code.slice(0,code.indexOf(token))
@@ -81,6 +85,15 @@ async function flowPRD({read, useFigma, publish, data, pageId, sectionId, runId,
   }
   if(!receipt.sectionId)throw Error('Missing Section ID')
   if(onSection)await onSection(receipt)
+  let interactive
+  if(plan && !data?.textOnly){
+    const source=before(await read('plugins/flow/code.js'),"if(typeof __html__")
+    const context=data?{lang:data.lang,name:data.name,path:data.path,font:data.font,industry:data.industry,palette:data.palette}:{}
+    const args=JSON.stringify([receipt.sectionId,plan,context,allowPrune===true])
+    interactive=await call(source+'\n'+await read('scripts/prototype.js')+'\nreturn await syncPrototype(...'+args+')','Sync prototype '+receipt.sectionId)
+    if(interactive?.sectionId!==receipt.sectionId||!interactive.startId)throw Error('Missing prototype receipt')
+    receipt.pageId=interactive.pageId
+  }
   // Keep each tool result under the host transfer cap. Recompute from source
   // for large responses, abort if the document changed between calls.
   async function capture(id,scale,offset){
@@ -114,6 +127,6 @@ async function flowPRD({read, useFigma, publish, data, pageId, sectionId, runId,
   if(data?.lang)doc.lang=data.lang
   if(doc.sectionId!==receipt.sectionId||doc.warnings.length)throw Error('Verify Section: '+doc.warnings.join(' / '))
   const result=await publish(doc,receipt)
-  return {sectionId:receipt.sectionId,pageId:receipt.pageId,reused:!!receipt.reused,markers:receipt.markers,designFont:receipt.fontInfo,...result}
+  return {sectionId:receipt.sectionId,pageId:receipt.pageId,interactive,reused:!!receipt.reused,markers:receipt.markers,designFont:receipt.fontInfo,...result}
 }
 if(typeof module!=='undefined')module.exports=flowPRD

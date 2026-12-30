@@ -30,7 +30,7 @@
   const flow=eval('(function(){\n'+await read('scripts/pipeline.js')+'\nreturn flowPRD})()')
   const data=options.example?JSON.parse(await read('examples/'+options.example+'.json')):options.data
   const useFigma=async(code,description)=>{
-    const r=await tools.mcp__codex_apps__figma_use_figma({fileKey,sessionId:options.sessionId,code,description,skillNames:'figma-use,figma-generate-design'})
+    const r=await tools.mcp__codex_apps__figma_use_figma({fileKey,sessionId:options.sessionId,code,description,skillNames:'figma-use,figma-generate-design,figma-add-prototyping'})
     if(r.isError)throw Error(description+' · '+r.content[0].text.slice(0,500))
     return r.content[0].text
   }
@@ -45,5 +45,7 @@
     return report
   }
   const delivered=await flow({...options,data,onSection,read,useFigma,publish})
-  return {...delivered,environment:{node:environment.node,local:true},url:'https://www.figma.com/design/'+fileKey+'?node-id='+delivered.sectionId.replace(':','-')}
+  const start=delivered.interactive?.startId
+  const prototypeUrl=start?'https://www.figma.com/proto/'+fileKey+'/Flow-PRD?node-id='+start.replace(':','-')+'&starting-point-node-id='+start.replace(':','-'):undefined
+  return {...delivered,prototypeUrl,environment:{node:environment.node,local:true},url:'https://www.figma.com/design/'+fileKey+'?node-id='+delivered.sectionId.replace(':','-')}
 })

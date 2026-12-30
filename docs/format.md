@@ -19,6 +19,7 @@ Use one object per language. Supply translations yourself or ask the agent to tr
 | kind / ui | 前端模块用 frontend，填写界面示意内容 | Use frontend for a UI module. Supply ui for a tailored illustration. |
 | industry / palette | 行业或自定义主色、背景色、文字色 | Industry key or [accent, background, text] as six-digit RGB hex without # |
 | textOnly | 纯文字稿设为 true 并省略 screens | Set true and omit screens for text only |
+| prototype | 交互方案由 Agent 按最终规则编排，见[状态与连线](prototype.md) | Agent prepares the [states and controls](prototype.md) for interactive screens |
 | art | 可选，条目为 [需求名, 规则砖块编号] | Optional modules with title and items, each [asset, rule module number] |
 
 ### 无原型时 · Illustrations without source screens

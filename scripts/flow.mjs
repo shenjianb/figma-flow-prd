@@ -23,7 +23,7 @@ async function step(dir,job){
       read,
       useFigma:async(code,description)=>{
         if(cursor<job.answers.length)return job.answers[cursor++]
-        if(job.receipt && description.startsWith('Capture Section'))job.sectionId=job.receipt.sectionId
+        job.expect=description.startsWith('Capture Section')?'payload':description.startsWith('Sync prototype')?'startId':'sectionId'
         await writeFile(file('request.js'),code,{mode:0o600})
         await save(file('state.json'),job)
         print({status:'figma',step:cursor+1,description,sectionId:job.sectionId,
@@ -47,8 +47,7 @@ async function main(){
     let answer=await parse(join(dir,'reply.json'))
     if(answer?.content?.[0]?.text)answer=JSON.parse(answer.content[0].text)
     if(typeof answer==='string')answer=JSON.parse(answer)
-    const capture=!!job.sectionId
-    if(capture?!answer?.payload:!answer?.sectionId)throw Error('Expected the complete, unmodified Figma tool result')
+    if(!answer?.[job.expect || (job.sectionId?'payload':'sectionId')])throw Error('Expected the complete, unmodified Figma tool result')
     job.answers.push(answer)
     return step(dir,job)
   }

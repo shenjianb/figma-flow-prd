@@ -1,6 +1,8 @@
 # Flow PRD
 
-Turn a feature outline into an editable Figma spec and a single offline HTML file. **No manual Skill or Figma plugin installation.**
+Turn a feature outline into an editable Figma spec, a clickable prototype and a single offline HTML file. **No manual Skill or Figma plugin installation.**
+
+The first draft includes a [playable Figma flow](docs/prototype.md). When the agent revises the spec, it updates the flow and keeps the existing entry link. Manual canvas edits sync on the next Skill run.
 
 [中文](README.md) · English　｜　[Download ZIP with HTML examples](https://github.com/shenjianb/figma-flow-prd/archive/refs/heads/main.zip)
 
@@ -10,7 +12,7 @@ Turn a feature outline into an editable Figma spec and a single offline HTML fil
 
 ```text
 Use automatic mode from https://github.com/shenjianb/figma-flow-prd.
-Turn my feature outline into a Figma spec. Return the Figma link and a verified offline HTML file.
+Turn my feature outline into a Figma spec. Return the spec link, the prototype entry link and a verified offline HTML file.
 Destination: [Figma URL]   Prototype: [optional]   Language: [English or another language]
 ```
 

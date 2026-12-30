@@ -1,11 +1,19 @@
 ---
 name: figma-flow-prd
-description: Generate or update multilingual Figma PRDs with optional prototypes, Adaptive flow layout, Annotate Aim and offline Section HTML export. 根据功能框架生成或更新多语言 Figma 策划文档，支持无原型、瀑布砖块、指针标注、美术索引和本地 HTML 发布。删除功能或重大调整前先备份。单纯制作新 UI 或代码时不触发。
+description: Generate and revise multilingual Figma PRDs, create and synchronize clickable Figma prototypes, and export offline HTML. 根据功能框架生成或更新多语言 Figma 策划文档，自动生成或同步可交互原型，支持无原型、瀑布砖块、指针标注、美术索引和本地 HTML 发布。删除功能或重大调整前先备份。单纯制作新 UI 或代码时不触发。
 ---
 
 # Figma 瀑布砖块策划文档
 
-默认执行 [Agent 自动模式](docs/agent.md)，交付可编辑的 Figma Design 文档及每种语言一份已验证的离线 HTML。用户明确指定只需其中一项时按其范围交付。提供功能框架（图片、文字或节点）与目标位置即可，原型、语言、规则参考均可选。能推断项目名和版本时直接开始。
+默认执行 [Agent 自动模式](docs/agent.md)，每种语言交付可编辑的 Figma 策划文档、可交互原型入口和已验证的离线 HTML。用户明确指定只需其中一项时按其范围交付。提供功能框架（图片、文字或节点）与目标位置即可，参考原型、语言、规则参考均可选。能推断项目名和版本时直接开始。
+
+## 自动生成与同步交互原型
+
+每次新建或修订方案时执行 [原型同步流程](docs/prototype.md)，无需用户再次提出。先完成方案，按最终规则和实际控件生成 Figma 原生交互，再导出 HTML。只导出、明确纯文字或没有用户交互的后端方案跳过。离线快照不能写入 Figma。
+
+- **首版**。由 Agent 将每个角色的入口、可点击控件、状态、目标和返回路径整理为 data.prototype。原型与方案同页分开放置。引用稿只读，文档保留 AnnotateAim，演示原型去除标注。没有参考图时用行业配色补齐已知界面。
+- **修订**。写入前先按下方规则判断是否需要备份。核对当前生效的 Section 和交互，修改方案后传入原 sectionId 及更新后的完整 prototype。保留语义未变的页面和操作 key，检查上下游页面、按钮可用性、反馈、重试、取消和返回。只有文案或视觉变动且状态映射仍有效时用 prototype=true。旧版手工原型直接原位维护，避免重复生成。单传 sectionId 仅导出。
+- **验证**。从各入口核对实际触发器、目标和回程。失败和空态按方案覆盖，临时态必须能继续。报告未覆盖的分支，区分连线回读和真实播放测试。交付方案、主流程及必要的分支演示链接和 HTML。只在 Skill 执行时同步。
 
 ## 体验与环境检查
 

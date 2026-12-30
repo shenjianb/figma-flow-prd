@@ -4,7 +4,9 @@
 
 中文 · [English](README.en.md)　｜　[下载含 HTML 样例的 ZIP](https://github.com/shenjianb/figma-flow-prd/archive/refs/heads/main.zip)
 
-把下面这段发给 Agent。已有需求和目标位置时，只发仓库地址并说明使用自动模式即可。
+**一键体验**　把「体验 https://github.com/shenjianb/figma-flow-prd 」发给 Agent。有已授权的演示文件时会新建独立页面，否则用随包快照生成离线样例。
+
+**正式使用**
 
 ```text
 使用 https://github.com/shenjianb/figma-flow-prd 的自动模式。
@@ -12,13 +14,13 @@
 目标位置：[Figma 链接]　原型：[可省略]　语言：[中文或其他语言]
 ```
 
-Agent 按 [SKILL.md](SKILL.md) 执行，需能读取仓库、编辑目标 Figma 文件、运行 Node 22.4+ 和本地 Chrome、Edge 或 Chromium。首次连接可能需要授权。支持纯文字方案，多语言按语言分别交付。
+Agent 按 [SKILL.md](SKILL.md) 执行，需能读取仓库、编辑目标 Figma 文件、运行 Node 22.4+ 和本地 Chrome、Edge 或 Chromium。启动前自动检查环境，缺少导出字体时使用内置字体。首次连接可能需要授权。
 
 ### 01　一个模块
 
-屏内数字对应右侧同号规则。没有原型时只排文字。
+屏内数字对应右侧同号规则。无原型时按行业配色生成示意图，也可以指定纯文字。
 
-<img src="docs/aim-zh.png" width="720" alt="路线详情模块，距离和收藏分别指向规则 1 和 2">
+<img src="docs/aim-zh.png" width="810" alt="路线详情模块，距离和收藏分别指向规则 1 和 2">
 
 ### 02　整份方案
 

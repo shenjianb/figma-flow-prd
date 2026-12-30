@@ -57,7 +57,7 @@ async function fixture(d){
  const {doc,entries}=ctx.PublisherCore.scan(root)
  assert.deepEqual(Array.from(doc.warnings),[])
  assert.equal(doc.navigation.filter(n=>n.level===1).length,d.rules.length+(d.art||[]).length)
- assert.equal(doc.candidates.length,d.rules.reduce((a,r)=>a+(r.screens||[]).length,0))
+ assert.equal(doc.candidates.length,d.rules.reduce((a,r)=>a+(r.screens?.length||Number(!d.textOnly&&!!(r.ui||r.kind==='frontend'))),0))
  for(const n of root.findAll(n=>n.name==='AnnotateAim'))assert.equal(n.parent.name,'原型')
  for(const link of doc.texts.flatMap(t=>t.links))assert(doc.anchors.some(a=>a.id===link.target.value))
  return {doc,entries,root}
@@ -68,6 +68,21 @@ if(require.main===module)(async()=>{
  const {placed}=pack(3650,[{width:1400,height:700},{width:1400,height:500},{width:1400,height:100},{width:1400,height:300}])
  assert.equal(placed[2].y,580)
  assert.equal(placed[3].y,740)
+ for(const [name,color] of [['sports','bd3c10'],['health','08665f']]){
+  const d=JSON.parse(fs.readFileSync('examples/industry/'+name+'.json'))
+  assert.equal(ctx.palette(d)[0],color)
+  const info=await ctx.load('Font not installed')
+  assert.equal(info.family,'Noto Sans SC')
+  assert.equal(info.replaced,true)
+  const {root}=await fixture(d)
+  const screen=root.findOne(n=>n.name==='原型')
+  assert.equal(screen.findAll(n=>n.name==='AnnotateAim').length,3)
+  assert(screen.findOne(n=>n.name==='示意'))
+  assert.equal(screen.findOne(n=>n.name==='主操作').fills[0].color.r,parseInt(color.slice(0,2),16)/255)
+  assert.equal((await fixture({...d,textOnly:true})).doc.candidates.length,0)
+  assert.equal(ctx.palette({...d,industry:'finance'})[0],'183d67')
+  console.log('OK',name,'concept, numbering, text-only and font fallback')
+ }
  for(const name of fs.readdirSync('examples').filter(n=>n.endsWith('.json'))){
   const d=JSON.parse(fs.readFileSync('examples/'+name))
   const {root}=await fixture(d)

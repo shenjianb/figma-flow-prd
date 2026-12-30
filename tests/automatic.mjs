@@ -1,9 +1,19 @@
 // Regression tests with sanitized snapshots from real Figma sections.
-import {readFile} from 'node:fs/promises'
+import {readFile,mkdir} from 'node:fs/promises'
 import assert from 'node:assert/strict'
 import flowPRD from '../scripts/pipeline.js'
-import {publish} from '../scripts/export.mjs'
+import {publish,doctor} from '../scripts/export.mjs'
 const read=path=>readFile(path,'utf8')
+assert((await doctor()).fonts.includes('Noto Sans SC'))
+await mkdir('artifacts',{recursive:true})
+const other=JSON.parse(await read('tests/snapshots/en-text.json'))
+for(const font of other.fonts)font.family='Inter'
+other.svg=other.svg.replaceAll('Noto Sans SC','Inter')
+const converted=await publish(other,'artifacts/fallback.html')
+assert.equal(converted.fontFallbacks[0].from,'Inter')
+assert.equal(converted.fontFallbacks[0].to,'Noto Sans SC')
+assert.equal(converted.checkedLinks,4)
+assert(other.fonts.every(f=>f.family==='Inter'))
 for(const name of ['en-screens','zh-screens','zh-text','en-text']){
   const doc=JSON.parse(await read('tests/snapshots/'+name+'.json'))
   const data=JSON.parse(await read('examples/'+name+'.json'))

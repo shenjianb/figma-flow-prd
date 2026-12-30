@@ -16,7 +16,31 @@ Use one object per language. Supply translations yourself or ask the agent to tr
 | pathTargets | 对应各短语的规则砖块编号，从 1 开始 | Optional one-based target per step |
 | rules | 按顺序填写 title 与 items，条目为 [功能点, 描述] | Ordered modules with title and items, each [heading, description] |
 | screens | 模块内可选，同文件 Frame 副本 | Optional per module, copies frames from this file |
+| kind / ui | 前端模块用 frontend，填写界面示意内容 | Use frontend for a UI module. Supply ui for a tailored illustration. |
+| industry / palette | 行业或自定义主色、背景色、文字色 | Industry key or [accent, background, text] as six-digit RGB hex without # |
+| textOnly | 纯文字稿设为 true 并省略 screens | Set true and omit screens for text only |
 | art | 可选，条目为 [需求名, 规则砖块编号] | Optional modules with title and items, each [asset, rule module number] |
+
+### 无原型时 · Illustrations without source screens
+
+有品牌规范时沿用品牌色。否则 Agent 根据功能框架判断行业，可显式设置 industry。未指定时生成器根据方案名、业务路径和规则标题推断。只有关键数据和主操作使用主色。无明确行业时回到中性色。已有 screens 保持原有样式。
+
+Reuse brand colors when available. Otherwise the agent selects an industry from the brief. Without an explicit key the generator inspects the project name, path and rule headings. Existing screens retain their colors.
+
+|行业 / Industry|主色 / Accent|行业 / Industry|主色 / Accent|
+|---|---|---|---|
+|户外 outdoor|松柏绿 24543C|运动 sport|砖橙 BD3C10|
+|医疗 health|深青 08665F|金融 finance|藏蓝 183D67|
+|餐饮 food|陶土红 A43C21|零售 retail|绛红 A32232|
+|教育 education|墨蓝 285788|旅行 travel|海蓝 175775|
+|办公 work|灰蓝 334961|通用 neutral|深灰绿 36413C|
+
+在无原型的前端砖块填写 ui。summary 和 rows 的条目为 [规则序号, 字段, 值]，primary 为 [规则序号, 按钮文字]，序号 0 表示不标注。界面需清楚标为示意，不将示例数值写入正式业务规则。示例见 [跑步训练](../examples/industry/sports.json) 和 [诊所预约](../examples/industry/health.json)。
+
+For a module without screens, supply a ui object. Summary and row tuples contain a rule number, label and value. The primary action takes a number and label. Zero suppresses a marker. Each generated screen carries a concept label. See [running](../examples/industry/sports.json) and [appointments](../examples/industry/health.json).
+
+![运动示意 / Running](industry-sports.png)
+![诊所示意 / Appointments](industry-health.png)
 
 ### 真实原型 · Real screen
 

@@ -70,10 +70,15 @@ function stack(p,name,dir,space){
 }
 let fonts
 async function load(family='Noto Sans SC'){
-  const available=(await figma.listAvailableFontsAsync()).map(f=>f.fontName).filter(f=>f.family===family)
-  fonts=['Regular','Bold'].map(style=>available.find(f=>f.style===style))
-  check(fonts.every(Boolean),'需安装 Regular + Bold / Install Regular + Bold: '+family)
-  await Promise.all(fonts.map(f=>figma.loadFontAsync(f)))
+  const available=(await figma.listAvailableFontsAsync()).map(f=>f.fontName)
+  for(const candidate of new Set([family,'Noto Sans SC','Source Han Sans SC','Noto Sans','Inter'])){
+    const pair=['Regular','Bold'].map(style=>available.find(f=>f.family===candidate && f.style===style))
+    if(!pair.every(Boolean))continue
+    try{await Promise.all(pair.map(f=>figma.loadFontAsync(f)))}catch(e){continue}
+    fonts=pair
+    return {requested:family,family:candidate,replaced:candidate!==family}
+  }
+  throw Error('No usable Regular + Bold pair. Enable Noto Sans SC in Figma.')
 }
 function label(p,name,s,size,bold=false,color='fafafa',width=0){
   const t=figma.createText();p.appendChild(t)
@@ -82,6 +87,77 @@ function label(p,name,s,size,bold=false,color='fafafa',width=0){
   t.fills=paint(color);t.characters=String(s)
   if(width){t.resize(width,t.height);t.textAutoResize='HEIGHT'}
   return t
+}
+// Keep the document chrome independent of the product's visual language.
+const industries=[
+  ['outdoor',/户外|徒步|山径|登山|hiking|trail|outdoor/i,'24543c','f2f4ed','1e3228'],
+  ['health',/医疗|诊所|医院|问诊|挂号|药房|clinic|healthcare|medical|patient/i,'08665f','f0f6f5','183334'],
+  ['finance',/银行|保险|转账|金融|账单|理财|bank|finance|payment|invoice/i,'183d67','f1f4f7','142739'],
+  ['sport',/运动|跑步|健身|训练|骑行|sport|training|workout|cycling|running/i,'bd3c10','f6f5f1','222321'],
+  ['food',/餐饮|外卖|点餐|咖啡|restaurant|food|coffee/i,'a43c21','faf5ec','37291f'],
+  ['retail',/零售|购物|电商|商品|商城|checkout|shop|retail|commerce/i,'a32232','faf6f4','302328'],
+  ['education',/课程|课堂|学校|教育|学习|lesson|course|school|education/i,'285788','f3f6fa','172e43'],
+  ['travel',/旅行|酒店|航班|机票|出行|travel|hotel|flight/i,'175775','eff5f7','173241'],
+  ['work',/办公|协作|审批|企业|workspace|approval|enterprise/i,'334961','f4f5f6','1b2936'],
+  ['neutral',/.*/,'36413c','f5f5f2','212724']
+]
+function palette(d){
+  const context=[d.name,d.path,...d.rules.map(r=>r.title)].join(' ')
+  const pick=industries.find(a=>a[0]===d.industry)||
+    industries.find(a=>a[1].test(d.industry||context))
+  const colors=d.palette||pick.slice(2)
+  check(Array.isArray(colors)&&colors.length===3&&colors.every(s=>/^[a-f0-9]{6}$/i.test(s)),'Use three RGB hex colors')
+  return colors
+}
+function illustrate(parent,d,r){
+  const [accent,paper,ink]=palette(d)
+  const ui=r.ui||{}, marks=[], lang=d.lang
+  const rows=ui.rows||r.items.map(([heading],i)=>[i+1,heading,''])
+  const page=box(parent,'原型',390,844,paper)
+  page.cornerRadius=26;page.clipsContent=true
+  function line(name,value,size,x,y,w,color=ink,bold=false){
+    const t=label(page,name,value,size,bold,color,w)
+    t.x=x;t.y=y
+    return t
+  }
+  const caption=ui.badge||({zh:'界面示意',en:'CONCEPT',ko:'예시',ja:'画面例'})[lang]||'CONCEPT'
+  const tag=line('示意',caption,14,26,34,338,accent,true)
+  const title=line('页面标题',ui.title||r.title,28,26,tag.y+tag.height+14,338,ink,true)
+  let y=title.y+title.height+24
+  if(ui.summary){
+    const [n,key,value]=ui.summary
+    const band=box(page,'摘要',342,140,accent,24,y);band.cornerRadius=12
+    const k=line('摘要标题',key,16,44,y+18,300,'ffffff')
+    const v=line('摘要数值',value,34,44,k.y+k.height+10,300,'ffffff',true)
+    band.resize(342,Math.max(140,v.y+v.height-y+24))
+    y+=band.height
+    if(n)marks.push([n,72,y])
+    y+=48
+  }
+  for(const [n,key,value] of rows){
+    box(page,'分隔线',338,1,'d5d9d6',26,y)
+    const left=line('字段',key,18,26,y+21,value?167:338,ink,true)
+    let bottom=left.y+left.height
+    if(value){
+      const right=line('值',value,17,203,y+21,161,accent)
+      right.textAlignHorizontal='RIGHT';bottom=Math.max(bottom,right.y+right.height)
+    }
+    if(n)marks.push([n,48,bottom+3])
+    y=bottom+(n?56:22)
+  }
+  if(ui.primary){
+    const [n,action]=ui.primary
+    y=Math.max(704,y+22)
+    const cta=box(page,'主操作',342,60,accent,24,y);cta.cornerRadius=12
+    const t=line('按钮文字',action,18,38,y+18,314,'ffffff',true)
+    t.textAlignHorizontal='CENTER'
+    cta.resize(342,t.height+36)
+    y+=cta.height
+    if(n)marks.push([n,195,y])
+    y+=64
+  }
+  page.resize(390,Math.max(844,y+16))
+  return {screen:page,marks}
 }
 function demo(p,en){
   const s=box(p,'原型',390,844,'111a21');s.cornerRadius=32
@@ -220,16 +296,22 @@ async function generate(d,buildingKit=false){
         if(!art){
           targets.push(b)
           const screens=[]
-          for(const spec of r.screens||[]){
+          const supplied=r.screens&&r.screens.length
+          const specs=supplied?r.screens:!d.textOnly&&(r.ui||r.kind==='frontend')?[{illustration:true}]:[]
+          for(const spec of specs){
             let s
-            if(spec.demo===true)s=demo(body,d.lang==='en')
+            let marks=spec.marks||[]
+            if(!supplied&&spec.illustration){
+              const generated=illustrate(body,d,r)
+              s=generated.screen;marks=generated.marks
+            }else if(spec.demo===true)s=demo(body,d.lang==='en')
             else{
               const src=await figma.getNodeByIdAsync(spec.id)
               check(src && src.type==='FRAME' && src.parent.type!=='INSTANCE','需要同文件可复制 Frame / Check Frame '+spec.id)
               s=src.clone();body.appendChild(s);s.name='原型'
             }
             screens.push(s)
-            for(const [n,x,y,angle] of spec.marks||[]){
+            for(const [n,x,y,angle] of marks){
               check(Number.isInteger(n) && r.items[n-1],'编号无对应规则 / Unmatched aim')
               if(!pointer && !master){master=aimMaster(page);master.x=root.x+9800;master.y=root.y}
               mark(pointer||master,s,n,x,y,angle)

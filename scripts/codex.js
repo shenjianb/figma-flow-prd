@@ -18,10 +18,20 @@
     if(!/^[\w./-]+$/.test(path)||path.includes('..'))throw Error('Unexpected toolkit path')
     return run('node -e "process.stdout.write(require(\'fs\').readFileSync(\''+repo+'/'+path+'\'))"')
   }
+  const local=async args=>JSON.parse((await run('node '+repo+'/scripts/flow.mjs '+args)).split(/\r?\n/).at(-1))
+  if(options.demo&&!fileKey)return local('demo'+(options.lang==='en'?' --en':''))
+  const environment=await local('doctor')
+  if(!fileKey||typeof tools.mcp__codex_apps__figma_use_figma!=='function')
+    throw Error('Local checks passed. Connect Figma Design and provide an authorized file or use offline demo.')
+  if(!sessionId&&typeof tools.mcp__codex_apps__figma_create_session==='function'){
+    const response=await tools.mcp__codex_apps__figma_create_session({fileKey,description:'Create a Flow PRD spec and verify the offline HTML.'})
+    options={...options,sessionId:JSON.parse(response.content[0].text).sessionId}
+  }
   const flow=eval('(function(){\n'+await read('scripts/pipeline.js')+'\nreturn flowPRD})()')
   const data=options.example?JSON.parse(await read('examples/'+options.example+'.json')):options.data
   const useFigma=async(code,description)=>{
-    const r=await tools.mcp__codex_apps__figma_use_figma({fileKey,sessionId,code,description,skillNames:'figma-use,figma-generate-design'})
+    const r=await tools.mcp__codex_apps__figma_use_figma({fileKey,sessionId:options.sessionId,code,description,skillNames:'figma-use,figma-generate-design'})
+    if(r.isError)throw Error(description+' · '+r.content[0].text.slice(0,500))
     return r.content[0].text
   }
   const base=repo+'/artifacts/'+name
@@ -35,5 +45,5 @@
     return report
   }
   const delivered=await flow({...options,data,onSection,read,useFigma,publish})
-  return {...delivered,url:'https://www.figma.com/design/'+fileKey+'?node-id='+delivered.sectionId.replace(':','-')}
+  return {...delivered,environment:{node:environment.node,local:true},url:'https://www.figma.com/design/'+fileKey+'?node-id='+delivered.sectionId.replace(':','-')}
 })

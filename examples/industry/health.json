@@ -1,0 +1,68 @@
+{
+  "name": "Clinic appointments",
+  "lang": "en",
+  "font": "Inter",
+  "path": "Appointment → Reschedule → Confirm",
+  "pathTargets": [
+    2,
+    2,
+    2
+  ],
+  "rules": [
+    {
+      "title": "Appointment rules",
+      "items": [
+        [
+          "Access",
+          "Only the person who booked can change the appointment."
+        ],
+        [
+          "Confirmation",
+          "Keep the original booking until the change is confirmed."
+        ]
+      ]
+    },
+    {
+      "title": "Reschedule",
+      "kind": "frontend",
+      "items": [
+        [
+          "Visit",
+          "Show the current appointment."
+        ],
+        [
+          "Time",
+          "Select another available time."
+        ],
+        [
+          "Confirm",
+          "Save the new time or show a retry option."
+        ]
+      ],
+      "ui": {
+        "title": "Change visit",
+        "summary": [
+          1,
+          "Current appointment",
+          "Tue, 9:30 am"
+        ],
+        "rows": [
+          [
+            2,
+            "New time",
+            "Thu, 2:00 pm"
+          ],
+          [
+            0,
+            "Location",
+            "West Clinic"
+          ]
+        ],
+        "primary": [
+          3,
+          "Confirm change"
+        ]
+      }
+    }
+  ]
+}

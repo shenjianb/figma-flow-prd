@@ -1,6 +1,11 @@
 // Host-independent orchestration. The adapter supplies file reads, Figma access
 // and local publishing. No Figma desktop UI, plugin installation or token.
-async function flowPRD({read, useFigma, publish, data, pageId, sectionId, runId, onSection, scale=1}){
+async function flowPRD({read, useFigma, publish, data, pageId, sectionId, runId, onSection, scale=1,demo=false,lang='zh'}){
+  if(demo){
+    if(data||sectionId||pageId)throw Error('Demo uses a separate page. Omit data, pageId and sectionId.')
+    data=JSON.parse(await read('examples/'+(lang==='en'?'en':'zh')+'-screens.json'))
+  }
+  if(typeof useFigma!=='function')throw Error('Figma executor missing. Use node scripts/flow.mjs demo for offline preview.')
   const before=(code,token)=>{
     if(!code.includes(token))throw Error('Unrecognized plugin build: '+token)
     return code.slice(0,code.indexOf(token))
@@ -17,7 +22,22 @@ async function flowPRD({read, useFigma, publish, data, pageId, sectionId, runId,
     if(!page||page.type!=='PAGE')throw Error('Invalid page ID')
     if(page.id!==figma.currentPage.id)await figma.setCurrentPageAsync(page)
   }
-  async function create(spec,where,key){
+  async function create(spec,where,key,example){
+    if(figma.editorType!=='figma')throw Error('Open an editable Figma Design file')
+    if(!example&&!where)throw Error('A target pageId is required')
+    const fontInfo=await load(spec.font)
+    if(fontInfo.replaced||fontInfo.family!=='Noto Sans SC')spec.font=fontInfo.family
+    let newPage
+    if(example){
+      const existing=key&&figma.root.children.find(p=>p.getSharedPluginData('flow.prd','demo')===key)
+      if(existing)where=existing.id
+      else{
+        newPage=figma.createPage()
+        newPage.name='Flow PRD · Demo · '+spec.lang.toUpperCase()
+        if(key)newPage.setSharedPluginData('flow.prd','demo',key)
+        where=newPage.id
+      }
+    }
     await selectPage(where)
     const page=figma.currentPage
     const fingerprint=JSON.stringify(spec).split('').reduce((s,c)=>(Math.imul(s,31)+c.charCodeAt(0))>>>0,0).toString()
@@ -26,8 +46,13 @@ async function flowPRD({read, useFigma, publish, data, pageId, sectionId, runId,
       if(prev){
         if(prev.getSharedPluginData('flow.prd','input')!==fingerprint)
           throw Error('Run ID already used for a different spec. Supply a new run ID or export by Section ID.')
-        return {sectionId:prev.id,pageId:page.id,reused:true,createdNodeIds:[]}
+        return {sectionId:prev.id,pageId:page.id,fontInfo,reused:true,createdNodeIds:[]}
       }
+    }
+    // Exercise edit access before creating any persistent kit on an existing page.
+    if(!newPage){
+      const probe=figma.createFrame()
+      probe.remove()
     }
     const old=new Set(page.children.map(n=>n.id))
     if(!spec.font&&!page.children.some(n=>n.type==='FRAME'&&n.getSharedPluginData('flow.prd','kit')==='1')){
@@ -44,14 +69,14 @@ async function flowPRD({read, useFigma, publish, data, pageId, sectionId, runId,
       const slot=m.children.find(n=>n.name==='SlotRotate')
       check(slot&&slot.type==='SLOT'&&m.parent.name==='原型','Invalid marker hierarchy')
     }
-    return {sectionId:root.id,pageId:page.id,bricks:bricks.map(b=>b.id),markers:markers.length,
-      createdNodeIds:page.children.filter(n=>!old.has(n.id)).flatMap(n=>[n.id,...n.findAll(()=>true).map(c=>c.id)])}
+    return {sectionId:root.id,pageId:page.id,fontInfo,bricks:bricks.map(b=>b.id),markers:markers.length,
+      createdNodeIds:(newPage?[newPage.id]:[]).concat(page.children.filter(n=>!old.has(n.id)).flatMap(n=>[n.id,...n.findAll(()=>true).map(c=>c.id)]))}
   }
   let receipt={sectionId}
   if(!sectionId){
     if(!data?.rules?.length)throw Error('Supply data or an existing sectionId')
     const source=before(await read('plugins/flow/code.js'),"if(typeof __html__")
-    const args=[data,pageId||null,runId||null].map(v=>JSON.stringify(v)).join(',')
+    const args=[data,pageId||null,runId||null,demo].map(v=>JSON.stringify(v)).join(',')
     receipt=await call(source+'\n'+selectPage.toString()+'\nreturn await ('+create.toString()+')('+args+')','Generate Flow PRD')
   }
   if(!receipt.sectionId)throw Error('Missing Section ID')
@@ -73,13 +98,14 @@ async function flowPRD({read, useFigma, publish, data, pageId, sectionId, runId,
     let end=Math.min(offset+44000,payload.length)
     while(JSON.stringify(payload.slice(offset,end)).length>51000)end-=4000
     if(end<payload.length&&/[\uD800-\uDBFF]/.test(payload[end-1]))end--
-    return {payload:payload.slice(offset,end),sum,total:payload.length}
+    return {payload:payload.slice(offset,end),sum,total:payload.length,offset}
   }
   let content='',expected
   do{
     const args=JSON.stringify([receipt.sectionId,scale,content.length])
     const part=await call(core+'\nreturn await ('+capture.toString()+')(...'+args+')','Capture Section '+receipt.sectionId+' at '+content.length)
     if(!part?.payload)throw Error('Empty snapshot response')
+    if(part.offset!==undefined&&part.offset!==content.length)throw Error('Stale snapshot reply. Execute the latest request.')
     if(expected&&(expected.total!==part.total||expected.sum!==part.sum))throw Error('Snapshot changed. Retry export of '+receipt.sectionId)
     expected=part
     content+=part.payload
@@ -88,6 +114,6 @@ async function flowPRD({read, useFigma, publish, data, pageId, sectionId, runId,
   if(data?.lang)doc.lang=data.lang
   if(doc.sectionId!==receipt.sectionId||doc.warnings.length)throw Error('Verify Section: '+doc.warnings.join(' / '))
   const result=await publish(doc,receipt)
-  return {sectionId:receipt.sectionId,pageId:receipt.pageId,reused:!!receipt.reused,markers:receipt.markers,...result}
+  return {sectionId:receipt.sectionId,pageId:receipt.pageId,reused:!!receipt.reused,markers:receipt.markers,designFont:receipt.fontInfo,...result}
 }
 if(typeof module!=='undefined')module.exports=flowPRD

@@ -4,7 +4,9 @@ Turn a feature outline into an editable Figma spec and a single offline HTML fil
 
 [中文](README.md) · English　｜　[Download ZIP with HTML examples](https://github.com/shenjianb/figma-flow-prd/archive/refs/heads/main.zip)
 
-Send this to your agent. If the brief and destination are already in the conversation, just share the repository URL and ask for automatic mode.
+**Try it** · Tell your agent “Try https://github.com/shenjianb/figma-flow-prd”. With an authorized demo file it creates a new Figma page. Otherwise it renders a local sample from a saved snapshot.
+
+**Your own project**
 
 ```text
 Use automatic mode from https://github.com/shenjianb/figma-flow-prd.
@@ -12,13 +14,13 @@ Turn my feature outline into a Figma spec. Return the Figma link and a verified 
 Destination: [Figma URL]   Prototype: [optional]   Language: [English or another language]
 ```
 
-The agent follows [SKILL.md](SKILL.md) and needs repository access, Figma edit access, Node 22.4+ and a local Chrome, Edge or Chromium browser. First use may require authorization. Each language gets its own section and HTML file.
+The agent follows [SKILL.md](SKILL.md) and needs repository access, Figma edit access, Node 22.4+ and a local Chrome, Edge or Chromium browser. Automatic checks and font fallback are built in. First use may require authorization.
 
 ### 01　One module
 
-Each marker points to the rule with the same number. Without a screen, only the rules appear.
+Each marker points to the rule with the same number. Without source screens, the agent can illustrate the UI in industry colors or keep it text only.
 
-<img src="docs/aim-en.png" width="720" alt="Route details with numbered Distance and Save rules">
+<img src="docs/aim-en.png" width="810" alt="Route details with numbered Distance and Save rules">
 
 ### 02　The full spec
 

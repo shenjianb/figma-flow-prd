@@ -3,15 +3,27 @@
 import {spawn} from 'node:child_process'
 import {existsSync} from 'node:fs'
 import {mkdtemp, readFile, writeFile, rm} from 'node:fs/promises'
-import {join, resolve} from 'node:path'
+import {join, resolve, delimiter, isAbsolute} from 'node:path'
 import {tmpdir} from 'node:os'
 import {pathToFileURL} from 'node:url'
 import {setTimeout as wait} from 'node:timers/promises'
 import {once} from 'node:events'
+import {readdirSync,statSync} from 'node:fs'
 import assert from 'node:assert/strict'
 import {localize} from './viewer.mjs'
 
 function browser(){
+  const home=process.env.USERPROFILE||process.env.HOME||''
+  const caches=[process.env.PLAYWRIGHT_BROWSERS_PATH,join(home,'.cache/ms-playwright'),
+    join(home,'Library/Caches/ms-playwright'),join(home,'AppData/Local/ms-playwright')].filter(isPath)
+  function isPath(value){return !!value&&isAbsolute(value)}
+  const cached=[]
+  for(const dir of caches){
+    try{for(const entry of readdirSync(dir).filter(n=>n.startsWith('chromium-')).sort().reverse())
+      for(const file of ['chrome-linux/chrome','chrome-linux64/chrome','chrome-win/chrome.exe','chrome-win64/chrome.exe','chrome-mac/Chromium.app/Contents/MacOS/Chromium'])
+        cached.push(join(dir,entry,file))
+    }catch{}
+  }
   const candidates=[process.env.BROWSER_PATH,
     ...['PROGRAMFILES','PROGRAMFILES(X86)','LOCALAPPDATA'].flatMap(k=>[
       join(process.env[k]||'', 'Microsoft/Edge/Application/msedge.exe'),
@@ -20,14 +32,53 @@ function browser(){
     '/Applications/Microsoft Edge.app/Contents/MacOS/Microsoft Edge',
     '/Applications/Chromium.app/Contents/MacOS/Chromium',
     '/usr/bin/google-chrome','/usr/bin/google-chrome-stable','/usr/bin/chromium',
-    '/usr/bin/chromium-browser','/usr/bin/microsoft-edge','/snap/bin/chromium']
-  const exe=candidates.find(p=>p&&existsSync(p))
+    '/usr/bin/chromium-browser','/usr/bin/microsoft-edge','/snap/bin/chromium',
+    ...cached,...(process.env.PATH||'').split(delimiter).filter(isPath).flatMap(dir=>
+      ['chrome','chromium','google-chrome','msedge'].map(name=>join(dir,name+(process.platform==='win32'?'.exe':''))))]
+  const exe=candidates.find(p=>isPath(p)&&existsSync(p)&&statSync(p).isFile())
   assert(exe,'Set BROWSER_PATH to an installed Chrome, Edge or Chromium executable')
   return exe
+}
+export async function doctor(){
+  const [major,minor]=process.versions.node.split('.').map(Number)
+  assert(major>22||major===22&&minor>=4,'Node 22.4+ required')
+  assert(globalThis.WebSocket,'WebSocket unavailable in Node')
+  const exe=browser()
+  for(const path of ['plugins/flow/code.js','plugins/publisher/code.js','plugins/publisher/ui.html','scripts/pipeline.js'])
+    assert(existsSync(new URL('../'+path,import.meta.url)),'Missing '+path+' — use a complete checkout')
+  const temp=await mkdtemp(join(tmpdir(),'flow-check-'))
+  let tab
+  try{
+    tab=await launch(join(temp,'profile'),exe)
+    await open(tab,new URL('../plugins/publisher/ui.html',import.meta.url).href)
+    const fonts=await tab.evaluate('(async()=>{const list=await library();return list.map(f=>f.family)})()')
+    assert(fonts.includes('Noto Sans SC'),'Missing embedded Noto Sans SC')
+    return {node:process.version,browser:exe,fonts,local:true,figma:'Checked at live execution'}
+  }finally{
+    try{await tab?.stop()}finally{await rm(temp,{recursive:true,force:true,maxRetries:1,retryDelay:400}).catch(()=>console.error('Temporary profile still in use: '+temp))}
+  }
+}
+
+// Keep Figma's glyph positions. Alias unsupported families to the bundled
+// font at export only, leaving the editable design and its source unchanged.
+async function assemblePortable(doc){
+  const entries=await library(),replacements=[]
+  const fallback=entries.find(f=>f.family==='Noto Sans SC')
+  for(const f of doc.fonts){
+    if(entries.some(t=>t.family===f.family&&t.style===f.style&&(t.variable||t.weight===f.weight)))continue
+    if(!fallback)throw Error('Bundled font unavailable')
+    if(!['normal','italic','oblique'].includes(f.style)||!(Number(f.weight)>=1&&Number(f.weight)<=1000))
+      throw Error('Invalid type style')
+    entries.push({...fallback,family:f.family,style:f.style})
+    replacements.push({from:f.family,to:fallback.family,style:f.style})
+  }
+  const result=await assembleSnapshot(doc,entries)
+  return {...result,replacements}
 }
 async function launch(profile,exe){
   const child=spawn(exe,['--headless=new','--edge-skip-compat-layer-relaunch','--no-first-run','--no-default-browser-check',
     '--user-data-dir='+profile,'--disable-background-networking','--disable-extensions',
+    '--window-size=1440,820','--force-device-scale-factor=1','--disable-gpu',
     '--remote-debugging-address=127.0.0.1','--remote-debugging-port=0','about:blank'],
     {windowsHide:true,stdio:'ignore'})
   let socket, failure
@@ -107,7 +158,7 @@ export async function publish(doc,out,screenshot){
     }
     await open(tab,panel.href)
     const payload=JSON.stringify(JSON.stringify(doc))
-    const result=await tab.evaluate('(async()=>{const doc=JSON.parse('+payload+');return await assembleSnapshot(doc,await library())})()')
+    const result=await tab.evaluate('('+assemblePortable.toString()+')(JSON.parse('+payload+'))')
     const {summary,html}=result
     assert(!summary.warnings.length,summary.warnings.join('\n'))
     const file=join(temp,'preview.html')
@@ -123,7 +174,7 @@ export async function publish(doc,out,screenshot){
       await writeFile(screenshot,Buffer.from(data,'base64'))
     }
     await writeFile(out,html)
-    return {output:resolve(out),bytes:Buffer.byteLength(html),...stats}
+    return {output:resolve(out),bytes:Buffer.byteLength(html),...stats,fontFallbacks:result.replacements}
   }finally{
     try{await tab?.stop()}finally{await rm(temp,{recursive:true,force:true,maxRetries:1,retryDelay:400}).catch(()=>console.error('Temporary profile still in use: '+temp))}
   }

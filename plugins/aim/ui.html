@@ -1,0 +1,264 @@
+<!doctype html>
+<html>
+<head>
+  <script>
+    try {
+      window.localStorage.getItem('x')
+    } catch (e) {
+      const store = new Map()
+      const shim = {
+        getItem: (k) => (store.has(k) ? store.get(k) : null),
+        setItem: (k, v) => {
+          store.set(k, String(v))
+        },
+        removeItem: (k) => {
+          store.delete(k)
+        },
+        clear: () => {
+          store.clear()
+        },
+        key: (i) => Array.from(store.keys())[i] ?? null,
+        get length() {
+          return store.size
+        },
+      }
+      Object.defineProperty(window, 'localStorage', { value: shim, configurable: true })
+    }
+  </script>
+  <style>
+    html, body { margin: 0; padding: 0; height: auto; min-height: 0; }
+    #plugin-root { height: auto; }
+    body { display: block; }
+    body > #plugin-root > fig-footer {
+      background-color: var(--figma-color-bg);
+      box-shadow: inset 0 1px 0 0 var(--figma-color-border);
+      border-radius: 0 0 var(--radius-large) var(--radius-large);
+    }
+    dialog.fig-fill-picker-dialog {
+      width: 300px;
+      max-width: 300px;
+      min-width: 300px;
+      max-height: none;
+      height: max-content;
+    }
+    .angle-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 4px;
+      padding: 0 var(--spacer-3);
+    }
+    .angle-grid button {
+      font-family: var(--font-family);
+      font-size: 11px;
+      padding: 5px 0;
+      border: 1px solid var(--figma-color-border);
+      border-radius: 6px;
+      background: var(--figma-color-bg);
+      color: var(--figma-color-text);
+      cursor: pointer;
+    }
+    .angle-grid button:hover {
+      background: var(--figma-color-bg-secondary);
+    }
+    .angle-grid button:active {
+      background: var(--figma-color-bg-brand);
+      color: white;
+    }
+    .nudge-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 4px;
+      padding: 4px var(--spacer-3) 0;
+    }
+    .nudge-grid button {
+      font-family: var(--font-family);
+      font-size: 11px;
+      padding: 5px 0;
+      border: 1px solid var(--figma-color-border);
+      border-radius: 6px;
+      background: var(--figma-color-bg);
+      color: var(--figma-color-text);
+      cursor: pointer;
+    }
+    .nudge-grid button:hover {
+      background: var(--figma-color-bg-secondary);
+    }
+    .reset-wrap {
+      padding: 4px var(--spacer-3) 0;
+    }
+    .reset-wrap button {
+      width: 100%;
+      font-family: var(--font-family);
+      font-size: 11px;
+      padding: 5px 0;
+      border: 1px solid var(--figma-color-border);
+      border-radius: 6px;
+      background: var(--figma-color-bg);
+      color: var(--figma-color-text);
+      cursor: pointer;
+    }
+    .reset-wrap button:hover {
+      background: var(--figma-color-bg-secondary);
+    }
+  </style>
+<meta charset="utf-8"><style>
+ body{background:#22252b;color:#f8f8f8;font:12px/1.45 system-ui;--figma-color-text:#fff;--figma-color-text-secondary:#c1c6ce;--figma-color-border:#474e59;--figma-color-bg:#22252b;--figma-color-bg-secondary:#303641;--figma-color-bg-brand:#248771}
+ fig-content,fig-footer,fig-group{display:block}fig-group,fig-footer{padding:10px 12px;border-top:1px solid #414651}
+ fig-group:before{display:block;content:attr(name);font-weight:700;margin-bottom:7px;color:#a3f6d4}
+ fig-field{display:flex;align-items:center;justify-content:space-between;margin:5px 0}
+ input,button{accent-color:#a3f6d4;background:#333943;border:1px solid #4b5363;color:white;border-radius:6px;padding:5px}
+ input[type=number]{width:64px}button{cursor:pointer}button:disabled{opacity:.55}
+ fig-footer button{width:100%;background:#a3f6d4;color:#172820;font-weight:700;margin-top:6px;padding:8px}
+ </style></head>
+<body>
+  <div id="plugin-root">
+    <fig-content>
+      <fig-group name="Manual angle">
+        <fig-field>
+          <label>Angle</label>
+          <input type="number" id="manualAngle" value="0" step="1">
+        </fig-field>
+      </fig-group>
+      <fig-group name="Quick angles">
+        <div class="angle-grid">
+          <button data-angle="0">0</button>
+          <button data-angle="45">45</button>
+          <button data-angle="90">90</button>
+          <button data-angle="135">135</button>
+          <button data-angle="180">180</button>
+          <button data-angle="225">225</button>
+          <button data-angle="270">270</button>
+          <button data-angle="315">315</button>
+        </div>
+        <div class="nudge-grid">
+          <button data-delta="-15">-15</button>
+          <button data-delta="-1">-1</button>
+          <button data-delta="1">+1</button>
+          <button data-delta="15">+15</button>
+        </div>
+        <div class="reset-wrap">
+          <button id="reset-btn">Reset</button>
+        </div>
+      </fig-group>
+    </fig-content>
+    <fig-footer>
+      <label id="status-aim"></label>
+      <button id="action-aim" type="submit" disabled>Point to target</button>
+    </fig-footer>
+  </div>
+  <script>
+    let lastReportedHeight = 0
+    let resizeRaf = 0
+
+    function measurePanelHeight() {
+      const root = document.getElementById('plugin-root')
+      if (!root) return 0
+      let h = Math.ceil(root.getBoundingClientRect().height)
+      const openDialog = document.querySelector('dialog.fig-fill-picker-dialog[open]')
+      if (openDialog) h = Math.max(h, Math.ceil(openDialog.getBoundingClientRect().bottom))
+      return h
+    }
+
+    function reportHeight() {
+      const h = measurePanelHeight()
+      if (h && h !== lastReportedHeight) {
+        lastReportedHeight = h
+        parent.postMessage({ pluginMessage: { type: 'resize', height: h } }, '*')
+      }
+    }
+
+    const pluginRoot = document.getElementById('plugin-root')
+    if (pluginRoot && typeof ResizeObserver !== 'undefined') {
+      new ResizeObserver(() => {
+        if (resizeRaf) cancelAnimationFrame(resizeRaf)
+        resizeRaf = requestAnimationFrame(reportHeight)
+      }).observe(pluginRoot)
+    }
+
+    new MutationObserver(() => {
+      if (resizeRaf) cancelAnimationFrame(resizeRaf)
+      resizeRaf = requestAnimationFrame(reportHeight)
+    }).observe(document.body, {
+      childList: true,
+      attributes: true,
+      attributeFilter: ['open'],
+      subtree: true,
+    })
+
+    function currentParams() {
+      return {
+        manualAngle: Number(document.getElementById('manualAngle').value),
+      }
+    }
+
+    // Point to target button
+    document.getElementById('action-aim').addEventListener('click', () => {
+      parent.postMessage({ pluginMessage: { type: 'action', id: 'aim', params: currentParams() } }, '*')
+    })
+
+    // Manual angle input change
+    document.getElementById('manualAngle').addEventListener('change', (e) => {
+      const val = Number(e.target.value)
+      if (!isNaN(val)) {
+        parent.postMessage({ pluginMessage: { type: 'set-angle', angle: val } }, '*')
+      }
+    })
+
+    // Quick angle buttons
+    document.querySelectorAll('[data-angle]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const angle = Number(btn.getAttribute('data-angle'))
+        parent.postMessage({ pluginMessage: { type: 'set-angle', angle: angle } }, '*')
+      })
+    })
+
+    // Nudge buttons
+    document.querySelectorAll('[data-delta]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const delta = Number(btn.getAttribute('data-delta'))
+        parent.postMessage({ pluginMessage: { type: 'adjust-angle', delta: delta } }, '*')
+      })
+    })
+
+    // Reset
+    document.getElementById('reset-btn').addEventListener('click', () => {
+      parent.postMessage({ pluginMessage: { type: 'set-angle', angle: 0 } }, '*')
+    })
+
+    // Receive state updates from code.ts
+    window.addEventListener('message', (event) => {
+      const msg = event.data && event.data.pluginMessage
+      if (!msg) return
+
+      if (msg.type === 'action-state' && msg.actions) {
+        const a = msg.actions['aim']
+        const button = document.getElementById('action-aim')
+        if (a && button) {
+          if (a.enabled === false) button.setAttribute('disabled', '')
+          else button.removeAttribute('disabled')
+          if (typeof a.label === 'string') button.textContent = a.label
+        }
+        const status = document.getElementById('status-aim')
+        if (a && status && typeof a.status === 'string') status.textContent = a.status
+
+        // Update angle display from rotations
+        const angleInput = document.getElementById('manualAngle')
+        const rotations = msg.rotations || []
+        if (rotations.length === 0) {
+          // keep current value
+        } else if (rotations.length === 1) {
+          angleInput.value = String(Math.round(rotations[0] * 10) / 10)
+        } else {
+          const rounded = rotations.map((r) => Math.round(r * 10))
+          const allSame = rounded.every((r) => r === rounded[0])
+          if (allSame) {
+            angleInput.value = String(Math.round(rotations[0] * 10) / 10)
+          } else {
+            angleInput.value = 'Mixed'
+          }
+        }
+      }
+    })
+  </script>
+</body>
+</html>

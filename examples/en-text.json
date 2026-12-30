@@ -1,0 +1,59 @@
+{
+  "name": "Trail / 1.0",
+  "lang": "en",
+  "log": "Saved routes",
+  "path": "Explore → Save → Library",
+  "rules": [
+    {
+      "title": "Storage",
+      "items": [
+        [
+          "Owner",
+          "Only you can see your saved routes."
+        ],
+        [
+          "Duplicates",
+          "Save each route once per account."
+        ]
+      ]
+    },
+    {
+      "title": "Route details",
+      "items": [
+        [
+          "Distance",
+          "Show the length of the selected route."
+        ],
+        [
+          "Save",
+          "Add to Library. Keep the button active if saving fails."
+        ]
+      ]
+    },
+    {
+      "title": "Library",
+      "items": [
+        [
+          "Remove",
+          "Remove the route from Library. Keep the route itself."
+        ]
+      ]
+    }
+  ],
+  "art": [
+    {
+      "title": "Controls",
+      "items": [
+        [
+          "Save button",
+          2
+        ]
+      ]
+    }
+  ],
+  "pathTargets": [
+    2,
+    2,
+    3
+  ]
+}

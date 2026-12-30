@@ -1,0 +1,22 @@
+{
+  "name": "Annotate Aim",
+  "id": "flow-prd-aim-local",
+  "api": "1.0.0",
+  "main": "code.js",
+  "documentAccess": "dynamic-page",
+  "editorType": [
+    "figma"
+  ],
+  "relaunchButtons": [
+    {
+      "command": "show",
+      "name": "Annotate Aim"
+    }
+  ],
+  "ui": "ui.html",
+  "networkAccess": {
+    "allowedDomains": [
+      "none"
+    ]
+  }
+}

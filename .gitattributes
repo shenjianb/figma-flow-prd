@@ -1,0 +1,5 @@
+* text=auto eol=lf
+*.png binary
+plugins/publisher/ui.html binary
+examples/*.html -diff
+tests/snapshots/*.json -diff

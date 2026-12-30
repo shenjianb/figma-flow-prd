@@ -1,0 +1,87 @@
+// Minimal Figma test double. Geometry is approximate, not a screenshot of the editor.
+const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict')
+let uid=0
+class Node {
+ constructor(type){Object.assign(this,{type,id:'1:'+ ++uid,name:type,visible:true,x:0,y:0,w:100,h:100,layoutMode:'NONE',data:{},fills:[]})
+ if(!['TEXT','POLYGON','ELLIPSE'].includes(type))this.children=[]}
+ remove(){if(this.parent)this.parent.children.splice(this.parent.children.indexOf(this),1)}
+ appendChild(c){this.insertChild(this.children.length,c)}
+ insertChild(i,c){c.remove();this.children.splice(i,0,c);c.parent=this}
+ setSharedPluginData(ns,k,v){this.data[k]=v}
+ getSharedPluginData(ns,k){return this.data[k]}
+ resize(w,h){this.w=w;this.h=h}
+ resizeWithoutConstraints(w,h){this.resize(w,h)}
+ findAll(fn){return (this.children||[]).flatMap(c=>[...(fn(c)?[c]:[]),...c.findAll(fn)])}
+ findOne(fn){return this.findAll(fn)[0]}
+ clone(){const n=new Node(this.type);Object.assign(n,this,{id:n.id,parent:null,children:[]});for(const c of this.children||[])n.appendChild(c.clone());return n}
+ createSlot(){const s=new Node('SLOT');this.appendChild(s);return s}
+ createInstance(){const n=this.clone();n.type='INSTANCE';return n}
+ get width(){this.layout();return this.w}
+ get height(){this.layout();return this.h}
+ get absoluteTransform(){return [[1,0,0],[0,1,0]]}
+ get absoluteBoundingBox(){
+ let x=this.x,y=this.y;for(let p=this.parent;p;p=p.parent){x+=p.x;y+=p.y}
+ return {x,y,width:this.width,height:this.height}}
+ setRangeHyperlink(start,end,hyperlink){(this.ranges ||= []).push({characters:this.characters.slice(start,end),start,end,hyperlink,fontName:this.fontName,fontSize:this.fontSize})}
+ getStyledTextSegments(){return this.ranges||[{characters:this.characters,hyperlink:this.hyperlink,fontName:this.fontName,fontSize:this.fontSize,start:0,end:this.characters.length}]}
+ layout(){
+ if(this.type==='TEXT'){
+   const measure=s=>[...s].reduce((v,c)=>v+(c.charCodeAt(0)>255?1:.55)*this.fontSize,0)
+   this.lines=['']
+   if(!this.textAutoResize)this.w=measure(this.characters)
+   for(const c of this.characters){
+    if(measure(this.lines.at(-1)+c)>this.w+.01)this.lines.push('')
+    this.lines[this.lines.length-1]+=c
+   }
+   if(this.textAutoResize!=='NONE')this.h=this.lines.length*this.lineHeight.value
+ }
+ if(this.layoutMode==='NONE')return
+ let x=this.paddingLeft||0,y=this.paddingTop||0,mx=x,my=y
+ for(const c of this.children.filter(c=>c.visible)){
+   c.layout()
+   if(this.layoutWrap==='WRAP'&&x+c.w>this.maxWidth){x=0;y=my+this.counterAxisSpacing}
+   c.x=x;c.y=y;mx=Math.max(mx,x+c.w);my=Math.max(my,y+c.h)
+   if(this.layoutMode==='VERTICAL')y+=c.h+this.itemSpacing
+   else x+=c.w+this.itemSpacing
+ }
+ if(this.counterAxisSizingMode!=='FIXED')this.w=Math.max(this.minWidth||0,mx+(this.paddingRight||0))
+ this.h=my+(this.paddingBottom||0)
+ }
+}
+const page=new Node('PAGE'),figma={currentPage:page,loadFontAsync:async()=>{},listAvailableFontsAsync:async()=>['Regular','Bold'].map(style=>({fontName:{family:'Noto Sans SC',style}}))}
+for(const name of ['Frame','Text','Section','Component','Ellipse','Polygon'])figma['create'+name]=()=>new Node(name.toUpperCase())
+const ctx=vm.createContext({figma})
+for(const p of ['flow','publisher'])vm.runInContext(fs.readFileSync('plugins/'+p+'/code.js','utf8').split('figma.showUI(__html__,{width:470')[0],ctx)
+async function fixture(d){
+ const root=await ctx.generate(d)
+ const {doc,entries}=ctx.PublisherCore.scan(root)
+ assert.deepEqual(Array.from(doc.warnings),[])
+ assert.equal(doc.navigation.filter(n=>n.level===1).length,d.rules.length+(d.art||[]).length)
+ assert.equal(doc.candidates.length,d.rules.reduce((a,r)=>a+(r.screens||[]).length,0))
+ for(const n of root.findAll(n=>n.name==='AnnotateAim'))assert.equal(n.parent.name,'原型')
+ for(const link of doc.texts.flatMap(t=>t.links))assert(doc.anchors.some(a=>a.id===link.target.value))
+ return {doc,entries,root}
+}
+module.exports={ctx,fixture}
+if(require.main===module)(async()=>{
+ const pack=ctx.pack
+ const {placed}=pack(3650,[{width:1400,height:700},{width:1400,height:500},{width:1400,height:100},{width:1400,height:300}])
+ assert.equal(placed[2].y,580)
+ assert.equal(placed[3].y,740)
+ for(const name of fs.readdirSync('examples').filter(n=>n.endsWith('.json'))){
+  const d=JSON.parse(fs.readFileSync('examples/'+name))
+  const {root}=await fixture(d)
+  if(d.rules[1].screens){
+   const screen=root.findOne(n=>n.name==='原型')
+   const a=await ctx.annotate(screen.findOne(n=>n.name==='Button'))
+   assert.equal(a.findOne(n=>n.name==='序号').characters,'3')
+   assert.equal(a.parent,screen)
+   d.rules[1].screens.push({demo:true})
+   const multi=await fixture(d)
+   const group=multi.root.findOne(n=>n.name==='原型与标注')
+   assert.equal(group.layoutWrap,'WRAP')
+   assert(group.children.every(n=>n.name==='原型'))
+  }else assert(!root.findOne(n=>n.name==='原型与标注'))
+  console.log('OK',name)
+ }
+})()

@@ -1,0 +1,22 @@
+{
+  "name": "Adaptive flow layout",
+  "id": "flow-prd-adaptive-local",
+  "api": "1.0.0",
+  "main": "code.js",
+  "ui": "ui.html",
+  "documentAccess": "dynamic-page",
+  "editorType": [
+    "figma"
+  ],
+  "relaunchButtons": [
+    {
+      "command": "show",
+      "name": "Adaptive flow layout"
+    }
+  ],
+  "networkAccess": {
+    "allowedDomains": [
+      "none"
+    ]
+  }
+}

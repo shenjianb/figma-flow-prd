@@ -1,0 +1,591 @@
+<!doctype html>
+<html>
+<head>
+  <script>
+    try {
+      window.localStorage.getItem('x')
+    } catch (e) {
+      var store = new Map()
+      var shim = {
+        getItem: function(k) { return store.has(k) ? store.get(k) : null },
+        setItem: function(k, v) { store.set(k, String(v)) },
+        removeItem: function(k) { store.delete(k) },
+        clear: function() { store.clear() },
+        key: function(i) { return Array.from(store.keys())[i] || null },
+        get length() { return store.size },
+      }
+      Object.defineProperty(window, 'localStorage', { value: shim, configurable: true })
+    }
+  </script>
+  <style>
+    html, body { margin: 0; padding: 0; height: auto; min-height: 0; }
+    #plugin-root { height: auto; }
+    body { display: block; }
+    dialog.fig-fill-picker-dialog {
+      width: 300px; max-width: 300px; min-width: 300px;
+      max-height: none; height: max-content;
+    }
+    .target-bar {
+      display: flex; align-items: center; gap: 6px;
+      padding: 8px 12px;
+      font-size: 12px;
+      font-family: var(--font-family);
+      color: var(--figma-color-text);
+      background: var(--figma-color-bg-secondary);
+      border-bottom: 1px solid var(--figma-color-border);
+      min-height: 32px;
+    }
+    .target-bar .frame-name {
+      flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+      font-weight: 600;
+    }
+    .target-bar .hint {
+      flex: 1; color: var(--figma-color-text-secondary);
+    }
+    .target-bar .tb-btn {
+      background: none; border: 1px solid var(--figma-color-border);
+      color: var(--figma-color-text); cursor: pointer;
+      padding: 4px 10px; border-radius: 6px;
+      font-size: 12px; font-family: var(--font-family);
+      white-space: nowrap;
+    }
+    .target-bar .tb-btn:hover { background: var(--figma-color-bg); }
+    .minimap-wrap {
+      padding: 8px 12px;
+    }
+    .minimap-container {
+      position: relative;
+      background: var(--figma-color-bg-secondary);
+      border: 1px solid var(--figma-color-border);
+      border-radius: 6px;
+      overflow: hidden;
+      margin: 0 auto;
+    }
+    .minimap-inner {
+      position: relative;
+    }
+    .minimap-module {
+      position: absolute;
+      border-radius: 2px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 9px;
+      font-weight: 700;
+      color: #fff;
+      overflow: hidden;
+      box-sizing: border-box;
+      border: 1px solid rgba(255,255,255,0.25);
+      text-shadow: 0 0 3px rgba(0,0,0,0.4);
+      cursor: pointer;
+      transition: border-color 0.15s, opacity 0.15s;
+    }
+    .minimap-module:hover {
+      border-color: rgba(255,255,255,0.7);
+      z-index: 1;
+      opacity: 0.85;
+    }
+    .minimap-placeholder {
+      padding: 16px 12px;
+      text-align: center;
+      color: var(--figma-color-text-secondary);
+      font-size: 11px;
+      font-family: var(--font-family);
+    }
+    .minimap-info {
+      padding: 4px 12px 2px;
+      font-size: 11px;
+      color: var(--figma-color-text-secondary);
+      font-family: var(--font-family);
+      text-align: center;
+    }
+    .module-order-hint {
+      padding: 4px 12px;
+      font-size: 11px;
+      color: var(--figma-color-text-secondary);
+      font-family: var(--font-family);
+    }
+    .error-box {
+      padding: 6px 12px;
+      color: var(--figma-color-text-danger, #e53935);
+      font-size: 12px; font-family: var(--font-family);
+      background: var(--figma-color-bg-danger, #fbe9e7);
+    }
+    .empty-state {
+      padding: 12px; text-align: center;
+      color: var(--figma-color-text-secondary);
+      font-size: 12px; font-family: var(--font-family);
+    }
+    .pad-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0; }
+    .lock-icon { font-size: 11px; margin-right: 2px; }
+    .dynamic-width-label {
+      padding: 4px 12px;
+      font-size: 12px;
+      font-family: var(--font-family);
+      color: var(--figma-color-text-secondary);
+    }
+    .dynamic-width-label .dw-value {
+      font-weight: 600;
+      color: var(--figma-color-text);
+    }
+    .locate-btn {
+      background: none; border: 1px solid var(--figma-color-border);
+      color: var(--figma-color-text); cursor: pointer;
+      width: 28px; height: 28px; border-radius: 6px;
+      font-size: 16px; line-height: 1;
+      display: flex; align-items: center; justify-content: center;
+      flex-shrink: 0; padding: 0;
+    }
+    .locate-btn:hover { background: var(--figma-color-bg-hover); }
+    .sizing-hint {
+      padding: 4px 12px;
+      font-size: 11px;
+      color: var(--figma-color-text-secondary);
+      font-family: var(--font-family);
+    }
+  </style>
+<meta charset="utf-8"><style>
+ body{background:#22252b;color:#f8f8f8;font:12px/1.45 system-ui;--figma-color-text:#fff;--figma-color-text-secondary:#c1c6ce;--figma-color-border:#474e59;--figma-color-bg:#22252b;--figma-color-bg-secondary:#303641;--figma-color-bg-brand:#248771}
+ fig-content,fig-footer,fig-group{display:block}fig-group,fig-footer{padding:10px 12px;border-top:1px solid #414651}
+ fig-group:before{display:block;content:attr(name);font-weight:700;margin-bottom:7px;color:#a3f6d4}
+ fig-field{display:flex;align-items:center;justify-content:space-between;margin:5px 0}
+ input,button{accent-color:#a3f6d4;background:#333943;border:1px solid #4b5363;color:white;border-radius:6px;padding:5px}
+ input[type=number]{width:64px}button{cursor:pointer}button:disabled{opacity:.55}
+ fig-footer button{width:100%;background:#a3f6d4;color:#172820;font-weight:700;margin-top:6px;padding:8px}
+ </style></head>
+<body>
+  <div id="plugin-root">
+    <div class="target-bar" id="target-bar">
+      <span class="hint" id="hint-label">Select a frame to begin</span>
+      <span class="frame-name" id="frame-name" style="display:none"></span>
+      <button class="tb-btn" id="lock-btn" type="button" style="display:none"><span class="lock-icon">&#128274;</span>Lock</button>
+      <button class="tb-btn" id="unlock-btn" type="button" style="display:none"><span class="lock-icon">&#128275;</span>Unlock</button>
+    </div>
+
+    <fig-content>
+      <fig-group name="Layout">
+        <div class="dynamic-width-label" id="dynamic-width-row">
+          Container width: <span class="dw-value" id="dynamic-width-value">&mdash;</span>px (from frame)
+        </div>
+        <fig-field>
+          <label>Uniform child width</label>
+          <input type="checkbox" id="useFixedWidth">
+        </fig-field>
+        <div id="fixed-width-row" style="display:none">
+          <fig-field>
+            <label>Child width</label>
+            <input type="number" id="containerWidth" value="1000" min="1" units="px">
+          </fig-field>
+        </div>
+        <fig-field>
+          <label>Horizontal gap</label>
+          <input type="number" id="hGap" value="60" min="0" units="px">
+        </fig-field>
+        <fig-field>
+          <label>Vertical gap</label>
+          <input type="number" id="vGap" value="60" min="0" units="px">
+        </fig-field>
+        <fig-field>
+          <label>Best fit</label>
+          <input type="checkbox" id="bestFit">
+        </fig-field>
+        <div class="sizing-hint" id="bestfit-hint" style="display:none">Modules fill gaps beside tall elements. Visual order may differ from Layers panel order.</div>
+        <fig-field>
+          <label>Auto width</label>
+          <input type="checkbox" id="autoWidth">
+        </fig-field>
+        <div class="sizing-hint" id="autowidth-hint" style="display:none">Allow the plugin to shrink module width to fit into gaps beside taller modules. When off, each module keeps its natural (Hug) width.</div>
+      </fig-group>
+
+      <fig-group name="Padding" collapsible open>
+        <div class="pad-grid">
+          <fig-field>
+            <label>Top</label>
+            <input type="number" id="padTop" value="20" min="0" units="px">
+          </fig-field>
+          <fig-field>
+            <label>Bottom</label>
+            <input type="number" id="padBottom" value="20" min="0" units="px">
+          </fig-field>
+          <fig-field>
+            <label>Left</label>
+            <input type="number" id="padLeft" value="20" min="0" units="px">
+          </fig-field>
+          <fig-field>
+            <label>Right</label>
+            <input type="number" id="padRight" value="20" min="0" units="px">
+          </fig-field>
+        </div>
+      </fig-group>
+
+      <fig-group name="Options">
+        <fig-field>
+          <label>Auto height</label>
+          <input type="checkbox" id="autoHeight" checked>
+        </fig-field>
+        <fig-field>
+          <label>Live update</label>
+          <input type="checkbox" id="liveUpdate">
+        </fig-field>
+      </fig-group>
+
+      <fig-group name="Modules" collapsible open>
+        <div class="module-order-hint">Order follows Layers panel (top → bottom = left → right)</div>
+        <div id="module-container">
+          <div class="minimap-placeholder" id="minimap-placeholder">No modules</div>
+          <div class="minimap-wrap" id="minimap-wrap" style="display:none">
+            <div class="minimap-container" id="minimap-container"></div>
+          </div>
+          <div class="minimap-info" id="minimap-info"></div>
+        </div>
+      </fig-group>
+
+      <div id="error-container"></div>
+    </fig-content>
+
+    <fig-footer sticky>
+      <label id="footer-label">Select a target frame</label>
+      <button class="locate-btn" id="locate-btn" type="button" title="Locate target frame" style="display:none">&#9678;</button>
+      <button id="arrange-btn" disabled>Arrange</button>
+    </fig-footer>
+  </div>
+
+  <script>
+    // ── Resize ──
+    var lastReportedHeight = 0
+    var resizeRaf = 0
+    function measurePanelHeight() {
+      var r = document.getElementById('plugin-root')
+      if (!r) return 0
+      var h = Math.ceil(r.getBoundingClientRect().height)
+      var d = document.querySelector('dialog.fig-fill-picker-dialog[open]')
+      if (d) h = Math.max(h, Math.ceil(d.getBoundingClientRect().bottom))
+      return h
+    }
+    function reportHeight() {
+      var h = measurePanelHeight()
+      if (h && h !== lastReportedHeight) {
+        lastReportedHeight = h
+        parent.postMessage({ pluginMessage: { type: 'resize', height: h } }, '*')
+      }
+    }
+    var pluginRoot = document.getElementById('plugin-root')
+    if (pluginRoot && typeof ResizeObserver !== 'undefined') {
+      new ResizeObserver(function() {
+        if (resizeRaf) cancelAnimationFrame(resizeRaf)
+        resizeRaf = requestAnimationFrame(reportHeight)
+      }).observe(pluginRoot)
+    }
+    new MutationObserver(function() {
+      if (resizeRaf) cancelAnimationFrame(resizeRaf)
+      resizeRaf = requestAnimationFrame(reportHeight)
+    }).observe(document.body, {
+      childList: true, attributes: true, attributeFilter: ['open'], subtree: true,
+    })
+
+    // ── State ──
+    var moduleOrder = []
+    var hasTarget = false
+    var isLocked = false
+    var adjustedIds = []
+    var currentFrameWidth = 0
+
+    function $(id) { return document.getElementById(id) }
+
+    // Read a numeric value from a fig-input-number, handling "20px" format
+    function readNum(id, fallback) {
+      var el = $(id)
+      if (!el) return fallback
+      var v = parseFloat(el.value)
+      if (isNaN(v)) v = parseFloat(el.getAttribute('value'))
+      return isNaN(v) ? fallback : v
+    }
+
+    // Write a numeric value to a fig-input-number robustly
+    function writeNum(id, val) {
+      var el = $(id)
+      if (!el) return
+      var s = String(val)
+      el.value = s
+      el.setAttribute('value', s)
+    }
+
+    function readSettings() {
+      return {
+        useFixedWidth: !!$('useFixedWidth').checked,
+        containerWidth: readNum('containerWidth', 1000),
+        hGap: readNum('hGap', 0),
+        vGap: readNum('vGap', 0),
+        padTop: readNum('padTop', 0),
+        padRight: readNum('padRight', 0),
+        padBottom: readNum('padBottom', 0),
+        padLeft: readNum('padLeft', 0),
+        autoHeight: !!$('autoHeight').checked,
+        liveUpdate: !!$('liveUpdate').checked,
+        bestFit: !!$('bestFit').checked,
+        autoWidth: !!$('autoWidth').checked,
+      }
+    }
+
+    function populateSettings(s) {
+      $('useFixedWidth').checked = !!s.useFixedWidth
+      writeNum('containerWidth', s.containerWidth)
+      writeNum('hGap', s.hGap)
+      writeNum('vGap', s.vGap)
+      writeNum('padTop', s.padTop)
+      writeNum('padRight', s.padRight)
+      writeNum('padBottom', s.padBottom)
+      writeNum('padLeft', s.padLeft)
+      $('autoHeight').checked = s.autoHeight
+      $('liveUpdate').checked = s.liveUpdate
+      $('bestFit').checked = !!s.bestFit
+      $('autoWidth').checked = !!s.autoWidth
+      updateFixedWidthVisibility()
+      updateBestFitHint()
+      updateAutoWidthHint()
+    }
+
+    function updateFixedWidthVisibility() {
+      var isFixed = !!$('useFixedWidth').checked
+      $('fixed-width-row').style.display = isFixed ? '' : 'none'
+    }
+
+    function updateBestFitHint() {
+      $('bestfit-hint').style.display = $('bestFit').checked ? '' : 'none'
+    }
+
+    function updateAutoWidthHint() {
+      $('autowidth-hint').style.display = $('autoWidth').checked ? '' : 'none'
+    }
+
+    function updateDynamicWidthDisplay(w) {
+      if (w > 0) {
+        $('dynamic-width-value').textContent = w
+        currentFrameWidth = w
+      }
+    }
+
+    var layoutData = null // { modules, containerWidth, containerHeight } after layout
+    var minimapColors = [
+      '#4A90D9','#E67E22','#2ECC71','#9B59B6','#E74C3C',
+      '#1ABC9C','#F39C12','#3498DB','#E91E63','#00BCD4',
+      '#8BC34A','#FF5722','#607D8B','#795548','#6366F1'
+    ]
+
+    function renderModulePreview() {
+      var placeholder = $('minimap-placeholder')
+      var wrap = $('minimap-wrap')
+      var container = $('minimap-container')
+      var info = $('minimap-info')
+
+      if (!moduleOrder || moduleOrder.length === 0) {
+        wrap.style.display = 'none'
+        placeholder.style.display = ''
+        placeholder.textContent = 'No modules'
+        info.textContent = ''
+        layoutData = null
+        return
+      }
+
+      if (layoutData && layoutData.modules.length > 0 && layoutData.modules[0].x !== undefined) {
+        // Show minimap
+        placeholder.style.display = 'none'
+        wrap.style.display = ''
+
+        var panelW = 252
+        var cw = layoutData.containerWidth || 1
+        var ch = layoutData.containerHeight || 1
+        var scaleW = panelW / cw
+        var scaleH = 220 / ch
+        var scale = Math.min(scaleW, scaleH)
+        var mapW = Math.ceil(cw * scale)
+        var mapH = Math.ceil(ch * scale)
+
+        container.style.width = mapW + 'px'
+        container.style.height = mapH + 'px'
+
+        var html = '<div class="minimap-inner" style="width:' + mapW + 'px;height:' + mapH + 'px">'
+        for (var i = 0; i < layoutData.modules.length; i++) {
+          var m = layoutData.modules[i]
+          var x = Math.round((m.x || 0) * scale)
+          var y = Math.round((m.y || 0) * scale)
+          var w = Math.max(12, Math.round(m.width * scale))
+          var h = Math.max(8, Math.round(m.height * scale))
+          var color = minimapColors[i % minimapColors.length]
+
+          var sizingLabel = (m.sizing || 'fixed').toLowerCase()
+          var tooltip = (i+1) + '. ' + escHtml(m.name) + ' (' + m.width + '×' + m.height + ') [' + sizingLabel + ']'
+
+          html += '<div class="minimap-module" data-module-id="' + m.id + '" style="'
+          html += 'left:' + x + 'px;top:' + y + 'px;'
+          html += 'width:' + w + 'px;height:' + h + 'px;'
+          html += 'background:' + color + ';"'
+          html += ' title="' + tooltip + '">'
+          if (w >= 16 && h >= 14) html += (i + 1)
+          html += '</div>'
+        }
+        html += '</div>'
+        container.innerHTML = html
+
+        var adjText = adjustedIds.length > 0 ? ' · ' + adjustedIds.length + ' adjusted' : ''
+        info.textContent = layoutData.modules.length + ' modules' + adjText
+      } else {
+        // No layout positions yet
+        wrap.style.display = 'none'
+        placeholder.style.display = ''
+        placeholder.textContent = moduleOrder.length + ' modules — Arrange to preview'
+        info.textContent = ''
+      }
+    }
+
+    function escHtml(s) {
+      return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;')
+    }
+
+    function setTargetUI(name, locked) {
+      hasTarget = true
+      isLocked = !!locked
+      $('frame-name').textContent = (isLocked ? '🔒 ' : '') + name
+      $('frame-name').style.display = ''
+      $('hint-label').style.display = 'none'
+      $('lock-btn').style.display = isLocked ? 'none' : ''
+      $('unlock-btn').style.display = isLocked ? '' : 'none'
+      $('arrange-btn').removeAttribute('disabled')
+      $('locate-btn').style.display = ''
+      $('footer-label').textContent = 'Ready'
+    }
+
+    function clearTargetUI() {
+      hasTarget = false
+      isLocked = false
+      $('frame-name').style.display = 'none'
+      $('hint-label').style.display = ''
+      $('hint-label').textContent = 'Select a frame to begin'
+      $('lock-btn').style.display = 'none'
+      $('unlock-btn').style.display = 'none'
+      $('arrange-btn').setAttribute('disabled', '')
+      $('locate-btn').style.display = 'none'
+      $('footer-label').textContent = 'Select a target frame'
+      moduleOrder = []
+      adjustedIds = []
+      layoutData = null
+      renderModulePreview()
+      $('error-container').innerHTML = ''
+      $('dynamic-width-value').textContent = '—'
+    }
+
+    // ── Events via delegation ──
+    document.addEventListener('click', function(e) {
+      var t = e.target
+      // Minimap click → focus module on canvas
+      var minimapMod = t && t.closest && t.closest('.minimap-module')
+      if (minimapMod) {
+        var modId = minimapMod.getAttribute('data-module-id')
+        if (modId) {
+          parent.postMessage({ pluginMessage: { type: 'focus-module', moduleId: modId } }, '*')
+        }
+        return
+      }
+      // Locate button → focus target frame
+      if (t && (t.id === 'locate-btn' || (t.parentElement && t.parentElement.id === 'locate-btn'))) {
+        if (hasTarget) {
+          parent.postMessage({ pluginMessage: { type: 'focus-target' } }, '*')
+        }
+        return
+      }
+      if (t && (t.id === 'lock-btn' || (t.parentElement && t.parentElement.id === 'lock-btn'))) {
+        isLocked = true
+        parent.postMessage({ pluginMessage: { type: 'lock-target' } }, '*')
+        $('lock-btn').style.display = 'none'
+        $('unlock-btn').style.display = ''
+        var fn = $('frame-name')
+        if (fn) fn.textContent = '🔒 ' + fn.textContent.replace(/^🔒 /, '')
+        return
+      }
+      if (t && (t.id === 'unlock-btn' || (t.parentElement && t.parentElement.id === 'unlock-btn'))) {
+        parent.postMessage({ pluginMessage: { type: 'unlock-target' } }, '*')
+        return
+      }
+      if (t && t.closest && t.closest('#arrange-btn') && hasTarget && !$('arrange-btn').hasAttribute('disabled')) {
+        parent.postMessage({
+          pluginMessage: {
+            type: 'arrange',
+            settings: readSettings(),
+          }
+        }, '*')
+        return
+      }
+    })
+
+    // Settings change
+    document.addEventListener('change', function(e) {
+      var id = e.target && e.target.id
+      if (id === 'liveUpdate') {
+        parent.postMessage({
+          pluginMessage: { type: 'set-live-update', liveUpdate: !!$('liveUpdate').checked }
+        }, '*')
+        return
+      }
+      if (id === 'useFixedWidth') {
+        updateFixedWidthVisibility()
+      }
+      if (id === 'bestFit') {
+        updateBestFitHint()
+      }
+      if (id === 'autoWidth') {
+        updateAutoWidthHint()
+      }
+      var sids = ['useFixedWidth', 'containerWidth', 'hGap', 'vGap', 'padTop', 'padRight', 'padBottom', 'padLeft', 'autoHeight', 'bestFit', 'autoWidth']
+      if (sids.indexOf(id) !== -1 && hasTarget) {
+        parent.postMessage({
+          pluginMessage: { type: 'update-settings', settings: readSettings() }
+        }, '*')
+      }
+    })
+
+    // ── Messages from plugin ──
+    window.onmessage = function(event) {
+      var msg = event.data.pluginMessage
+      if (!msg) return
+
+      if (msg.type === 'target-set') {
+        setTargetUI(msg.frameName, isLocked)
+        if (msg.settings) populateSettings(msg.settings)
+        if (msg.modules) { moduleOrder = msg.modules; layoutData = null; renderModulePreview() }
+        if (msg.frameWidth) updateDynamicWidthDisplay(msg.frameWidth)
+      }
+      if (msg.type === 'target-locked') {
+        isLocked = true
+        $('lock-btn').style.display = 'none'
+        $('unlock-btn').style.display = ''
+      }
+      if (msg.type === 'no-target' || msg.type === 'target-lost') {
+        clearTargetUI()
+      }
+      if (msg.type === 'layout-result') {
+        if (msg.modules) { moduleOrder = msg.modules }
+        adjustedIds = msg.adjustedIds || []
+        layoutData = {
+          modules: msg.modules || [],
+          containerWidth: msg.containerWidth || 1,
+          containerHeight: msg.containerHeight || 1,
+        }
+        renderModulePreview()
+        if (msg.containerWidth) updateDynamicWidthDisplay(msg.containerWidth)
+        var ec = $('error-container')
+        if (msg.errors && msg.errors.length > 0) {
+          ec.innerHTML = msg.errors.map(function(e) { return '<div class="error-box">' + escHtml(e) + '</div>' }).join('')
+        } else { ec.innerHTML = '' }
+        var adjText = adjustedIds.length > 0 ? ' (' + adjustedIds.length + ' adjusted)' : ''
+        $('footer-label').textContent = 'Arranged ' + moduleOrder.length + ' modules' + adjText
+      }
+      if (msg.type === 'modules-updated') {
+        if (msg.modules) { moduleOrder = msg.modules; layoutData = null; renderModulePreview() }
+      }
+    }
+
+    // ── Tell plugin the UI is ready ──
+    parent.postMessage({ pluginMessage: { type: 'ui-ready' } }, '*')
+  </script>
+</body>
+</html>

@@ -1,0 +1,52 @@
+<!doctype html><meta charset="utf-8">
+<style>
+*{box-sizing:border-box}body{font:13px/1.5 system-ui;background:#171a21;color:#fafafa;margin:20px}
+h2{margin:0 0 12px}small,p{color:#b5bfcd}p{margin:6px 0 12px}
+button,textarea,select{background:#292f3a;color:inherit;border:1px solid #454b59;border-radius:9px;padding:10px;width:100%;font:inherit}
+button{font-weight:600;cursor:pointer}button:hover{border-color:#a3f6d4}button:disabled{opacity:.55}
+textarea{height:140px;font:12px/1.5 monospace;resize:vertical;margin:10px 0}
+#create{background:#a3f6d4;color:#11281e}#msg{color:#ffce79;overflow-wrap:anywhere}
+</style>
+<h2>Flow PRD <small> / 01</small></h2>
+<select id="preset"><option>中文 · 带示例原型</option><option>English · demo screens</option><option>中文 · 无原型</option><option>English · text only</option></select>
+<textarea id="data" spellcheck="false" aria-label="Document JSON"></textarea>
+<button id="create">生成新分区 · Create Section</button>
+<p>可粘贴 JSON。Paste JSON or choose a demo.</p>
+<button id="layout">02　Adaptive Flow Layout</button>
+<p>选择生成的分区或瀑布容器。Select Section or flow.</p>
+<button id="aim">03　Annotate Aim　＋</button>
+<p>选中「原型」内的控件，自动续号。Select a control inside a screen named 原型.</p>
+<button id="kit">组件模板 · Create component kit</button>
+<div id="msg" role="status"></div>
+<script>
+const el=id=>document.getElementById(id)
+function preset(){
+ const i=el('preset').selectedIndex, en=i%2
+ const d=en?{name:"Trail / 1.0",lang:"en",log:"Saved routes",path:"Explore → Save → Library",rules:[
+ {title:"Storage",items:[["Owner","Only you can see your saved routes."],["Duplicates","Save each route once per account."]]},
+ {title:"Route details",items:[["Distance","Show the length of the selected route."],["Save","Add to Library. Keep the button active if saving fails."]]},
+ {title:"Library",items:[["Remove","Remove the route from Library. Keep the route itself."]]}
+ ],art:[{title:"Controls",items:[["Save button",2]]}]}:
+ {name:"山径 / 1.0",lang:"zh",log:"新增路线收藏",path:"探索 → 收藏 → 路线库",rules:[
+ {title:"收藏规则",items:[["可见范围","收藏的路线仅本人可见。"],["重复收藏","同一账号下，同一条路线只保留一份收藏。"]]},
+ {title:"路线详情",items:[["距离","展示当前路线的全程距离。"],["收藏","点击后加入路线库。失败时保留原状态，允许重试。"]]},
+ {title:"路线库",items:[["移除","移除收藏后，保留原路线。"]]}
+ ],art:[{title:"界面控件",items:[["收藏按钮",2]]}]}
+ d.pathTargets=[2,2,3]
+ if(i<2)d.rules[1].screens=[{demo:true,marks:[[1,276,433],[2,196,766]]}]
+ el('data').value=JSON.stringify(d,null,2)
+}
+el('preset').onchange=preset;preset()
+for(const action of ['create','layout','aim','kit'])el(action).onclick=()=>{
+ try{
+ const data=action==='create'?JSON.parse(el('data').value):null
+ parent.postMessage({pluginMessage:{action,data}},'*')
+ document.querySelectorAll('button').forEach(b=>b.disabled=true)
+ el('msg').textContent='…'
+ }catch(e){el('msg').textContent=e.message}
+}
+onmessage=e=>{if(e.data.pluginMessage){
+ el('msg').textContent=e.data.pluginMessage.text
+ document.querySelectorAll('button').forEach(b=>b.disabled=false)
+}}
+</script>

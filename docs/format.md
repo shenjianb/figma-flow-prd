@@ -2,8 +2,8 @@
 
 [中文](../README.md) · [English](../README.en.md) · [JSON](../examples/en-screens.json)
 
-每次粘贴一个对象。插件负责排版，翻译由 Agent 或作者提供。
-Paste one object per language. Supply translations yourself or ask the agent to translate.
+自动模式由 Agent 按语种生成数据，每种语言一个对象。
+Use one object per language. Supply translations yourself or ask the agent to translate.
 
 | Field | 中文 | English |
 | --- | --- | --- |
@@ -20,14 +20,14 @@ Paste one object per language. Supply translations yourself or ask the agent to 
 
 ### 真实原型 · Real screen
 
-在对应规则模块里用以下字段替换示例 screens。将链接中 node-id=123-456 改为 123:456。marks 各项为规则条目序号与指针尖端在屏内的 x、y。也可省略 marks，稍后使用 Annotate Aim。
-Replace the demo screens in a module with the following field. Convert node-id=123-456 to 123:456. Each mark contains a rule item number and the local tip coordinates. Omit marks for manual placement.
+在对应规则模块里用以下字段替换示例 screens。将链接中 node-id=123-456 改为 123:456。marks 各项为规则条目序号与指针尖端在屏内的 x、y。可选第四项为角度，默认向上，90 度向左，数字始终正向。
+Replace the demo screens in a module with the following field. Convert node-id=123-456 to 123:456. Each mark contains a rule item number and the local tip coordinates. The optional fourth value is an angle in degrees. Zero points up, 90 points left. The number stays upright.
 
 ```json
 {"screens":[{"id":"123:456","marks":[[1,96,180],[2,180,620]]}]}
 ```
 
-跨文件先将原型复制到目标文件，选用新 Frame ID。保留单屏图层名「原型」。标记放在屏内，箭头由 SlotRotate (SLOT) → Rotate (FRAME) → Arrow 控制。复制整屏可带走标记。
+跨文件由 Agent 先将原型复制到目标文件，选用新 Frame ID。保留单屏图层名「原型」。标记放在屏内，箭头由 SlotRotate (SLOT) → Rotate (FRAME) → Arrow 控制。复制整屏可带走标记。
 For cross-file work, copy the screen first and use its new frame ID. Keep the name 原型. Markers belong to that frame. Copy the screen to include its markers.
 
 ### 自定义语言 · Custom language

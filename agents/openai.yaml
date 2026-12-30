@@ -1,6 +1,6 @@
 interface:
   display_name: "Flow PRD · Figma 策划文档"
-  short_description: "多语言 Figma 方案，有无原型均可，支持瀑布排列、数字标注与离线 HTML"
-  default_prompt: "使用 $figma-flow-prd，根据功能框架与目标位置生成策划文档。原型可选，按指定语言输出并检查导航、标注、链接和版式。"
+  short_description: "自动生成多语言 Figma 方案及离线 HTML，原型可选，无需手动安装插件"
+  default_prompt: "使用 $figma-flow-prd，根据功能框架与目标位置生成策划文档。原型可选，按指定语言自动排版、标注、导出并验证离线 HTML。返回 Figma 链接和 HTML 文件。"
 policy:
   allow_implicit_invocation: true

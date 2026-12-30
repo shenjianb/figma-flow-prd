@@ -1,6 +1,7 @@
 // Run from repo root with Playwright available. Never reads a real design file.
 const fs=require('node:fs'),assert=require('node:assert/strict'),{pathToFileURL}=require('node:url')
 const {chromium}=require(process.env.PLAYWRIGHT_PATH||'playwright')
+fs.mkdirSync('artifacts',{recursive:true})
 const url=p=>pathToFileURL(p).href
 async function preview(browser,lang,mode){
  const key=lang+'-'+mode,d=JSON.parse(fs.readFileSync('examples/'+key+'.json'))
@@ -18,8 +19,8 @@ async function preview(browser,lang,mode){
  assert.equal(result.summary.links,4)
  assert.deepEqual(result.summary.warnings,[])
  console.log(key,result.summary.images,result.summary.links)
- if(mode==='screens')await page.screenshot({path:'docs/publish-'+lang+'.png',fullPage:true})
- const file='examples/'+key+'.html'
+ if(mode==='screens')await page.screenshot({path:'artifacts/publish-'+lang+'.png',fullPage:true})
+ const file='artifacts/'+key+'.html'
  fs.writeFileSync(file,result.html)
  await page.setViewportSize({width:1440,height:820})
  await page.goto(url(file))
@@ -27,7 +28,7 @@ async function preview(browser,lang,mode){
  assert.equal(await page.locator('.nav-child').count(),4)
  const jump=async i=>{await page.locator('.nav-child').nth(i).click();await page.waitForTimeout(1300)}
  await jump(1)
- await page.screenshot({path:'docs/'+key+'.png'})
+ await page.screenshot({path:'artifacts/'+key+'.png'})
  if(mode==='screens'){
   assert.equal(result.summary.images,1)
  }
@@ -47,7 +48,7 @@ async function preview(browser,lang,mode){
    assert.deepEqual(JSON.parse(await panel.inputValue('#data')),JSON.parse(fs.readFileSync('examples/'+key+'.json')))
   }
   await panel.selectOption('#preset',{index:1})
-  await panel.screenshot({path:'docs/panel.png',fullPage:true})
+  await panel.screenshot({path:'artifacts/panel.png',fullPage:true})
   const errors=[]
   panel.on('pageerror',e=>errors.push(e.message))
   await panel.setViewportSize({width:280,height:400})

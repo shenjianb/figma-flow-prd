@@ -1,0 +1,39 @@
+// Codex tool adapter. Evaluate as a function expression in the JS tool host.
+// The checkout is relative to the agent workspace. Only the public toolkit
+// scripts are evaluated. Document JSON is passed as data.
+(async function codexFlow(tools,options){
+  const {repo='figma-flow-prd',name='document',fileKey,sessionId,onSection,savePreview=false}=options
+  if(!/^[\w-]+$/.test(name)||!/^(\.|[\w-]+)$/.test(repo))throw Error('Use a simple folder name and output stem')
+  const run=async(cmd)=>{
+    let r=await tools.exec_command({cmd,max_output_tokens:30000,yield_time_ms:30000})
+    let stdout=r.output
+    while(r.session_id){
+      r=await tools.write_stdin({session_id:r.session_id,chars:'',yield_time_ms:30000,max_output_tokens:30000})
+      stdout+=r.output
+    }
+    if(r.exit_code!==0)throw Error(stdout.slice(-1200))
+    return stdout.trim()
+  }
+  const read=path=>{
+    if(!/^[\w./-]+$/.test(path)||path.includes('..'))throw Error('Unexpected toolkit path')
+    return run('node -e "process.stdout.write(require(\'fs\').readFileSync(\''+repo+'/'+path+'\'))"')
+  }
+  const flow=eval('(function(){\n'+await read('scripts/pipeline.js')+'\nreturn flowPRD})()')
+  const data=options.example?JSON.parse(await read('examples/'+options.example+'.json')):options.data
+  const useFigma=async(code,description)=>{
+    const r=await tools.mcp__codex_apps__figma_use_figma({fileKey,sessionId,code,description,skillNames:'figma-use,figma-generate-design'})
+    return r.content[0].text
+  }
+  const base=repo+'/artifacts/'+name
+  const publish=async doc=>{
+    const file=base+'-'+Date.now()+'.snapshot.json'
+    const result=await tools.apply_patch('*** Begin Patch\n*** Add File: '+file+'\n+'+JSON.stringify(doc)+'\n*** End Patch')
+    if(result?.isError)throw Error('Could not write snapshot')
+    const cmd='node '+repo+'/scripts/export.mjs '+file+' '+base+'.html'+(savePreview?' '+base+'.png':'')
+    const report=JSON.parse((await run(cmd)).split(/\r?\n/).at(-1))
+    await tools.apply_patch('*** Begin Patch\n*** Delete File: '+file+'\n*** End Patch')
+    return report
+  }
+  const delivered=await flow({...options,data,onSection,read,useFigma,publish})
+  return {...delivered,url:'https://www.figma.com/design/'+fileKey+'?node-id='+delivered.sectionId.replace(':','-')}
+})

@@ -113,11 +113,20 @@ function aimMaster(parent){
   number.resize(24,24);number.textAutoResize='NONE';number.textAlignHorizontal='CENTER';number.textAlignVertical='CENTER';number.x=0;number.y=0
   return c
 }
-function mark(master,screen,n,x,y){
-  check(x>=16 && x<=screen.width-16 && y>=4 && y<=screen.height-44,'标记超出画面 / Aim outside screen')
+function mark(master,screen,n,x,y,angle=0){
+  // x/y always denote the arrow tip. Only the slot content rotates.
+  const rad=angle*Math.PI/180,cos=Math.cos(rad),sin=Math.sin(rad)
+  const cx=x+27.5*sin,cy=y+27.5*cos
+  check(Number.isFinite(angle)&&cx>=15 && cx<=screen.width-15 && cy>=15 && cy<=screen.height-15 &&
+    x>=3 && x<=screen.width-3 && y>=3 && y<=screen.height-3,'标记超出画面 / Aim outside screen')
   const a=master.createInstance();screen.appendChild(a)
   if(screen.layoutMode!=='NONE')a.layoutPositioning='ABSOLUTE'
-  a.x=x-12;a.y=y+15.5
+  a.x=cx-12;a.y=cy-12
+  if(angle){
+    const slot=a.children.find(t=>t.type==='SLOT' && t.name==='SlotRotate')
+    const rotate=slot.children.find(t=>t.name==='Rotate')
+    rotate.relativeTransform=[[cos,sin,12-12*cos-12*sin],[-sin,cos,12+12*sin-12*cos]]
+  }
   a.findOne(t=>t.name==='序号').characters=String(n)
   return a
 }
@@ -220,10 +229,10 @@ async function generate(d,buildingKit=false){
               s=src.clone();body.appendChild(s);s.name='原型'
             }
             screens.push(s)
-            for(const [n,x,y] of spec.marks||[]){
+            for(const [n,x,y,angle] of spec.marks||[]){
               check(Number.isInteger(n) && r.items[n-1],'编号无对应规则 / Unmatched aim')
               if(!pointer && !master){master=aimMaster(page);master.x=root.x+9800;master.y=root.y}
-              mark(pointer||master,s,n,x,y)
+              mark(pointer||master,s,n,x,y,angle)
             }
           }
           if(screens.length)arrange(body,screens,rules,flow.width-2*pad-rules.width-40)

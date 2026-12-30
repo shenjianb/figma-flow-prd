@@ -16,11 +16,12 @@
 ```sh
 npx --yes esbuild@0.25.12 plugins/adaptive/code.ts plugins/aim/code.ts --outbase=plugins --outdir=plugins --target=es2017 --charset=utf8
 node tests/fixture.cjs
+node tests/automatic.mjs
 node tests/preview.cjs
 ```
 
-第一个测试使用最小 Figma 替身验证编号、标记和无图模式。第二个测试需要 Playwright 与 Chromium，可通过 PLAYWRIGHT_PATH 和 BROWSER_PATH 指定安装位置。它使用随包 Figma 快照，在浏览器中运行本地发布器，更新示例 HTML 与截图。
-The first test runs a small Figma test double. The second requires Playwright and Chromium, optionally via PLAYWRIGHT_PATH and BROWSER_PATH. It runs the publisher against captured Figma fixtures, exercises search and links, and regenerates the examples. The screenshots show the sample after aiming marker 1. Refresh the four fixtures if the demo design changes. Never commit real customer data.
+fixture 检查布局和标记。automatic 用随包 Figma 快照和本地 Chromium 重新生成四份 HTML 与阅读截图，检查内部链接、搜索和分片传输。preview 仅检查手动面板，需要 Playwright，产物位于 artifacts/。
+Run fixture for layout and marker checks. The automatic test regenerates public examples from captured Figma snapshots in a local browser. The optional preview test uses Playwright and writes to artifacts/. Use synthetic data for public fixtures. Never commit customer data.
 
 ### Community 发布前 · Before Community submission
 

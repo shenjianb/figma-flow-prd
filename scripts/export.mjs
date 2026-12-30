@@ -1,0 +1,177 @@
+// Render a real Section snapshot with the bundled 0.16 publisher.
+// Requires Node 22.4+ and a local Chromium browser. No package installation.
+import {spawn} from 'node:child_process'
+import {existsSync} from 'node:fs'
+import {mkdtemp, readFile, writeFile, rm} from 'node:fs/promises'
+import {join, resolve} from 'node:path'
+import {tmpdir} from 'node:os'
+import {pathToFileURL} from 'node:url'
+import {setTimeout as wait} from 'node:timers/promises'
+import {once} from 'node:events'
+import assert from 'node:assert/strict'
+import {localize} from './viewer.mjs'
+
+function browser(){
+  const candidates=[process.env.BROWSER_PATH,
+    ...['PROGRAMFILES','PROGRAMFILES(X86)','LOCALAPPDATA'].flatMap(k=>[
+      join(process.env[k]||'', 'Microsoft/Edge/Application/msedge.exe'),
+      join(process.env[k]||'', 'Google/Chrome/Application/chrome.exe')]),
+    '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',
+    '/Applications/Microsoft Edge.app/Contents/MacOS/Microsoft Edge',
+    '/Applications/Chromium.app/Contents/MacOS/Chromium',
+    '/usr/bin/google-chrome','/usr/bin/google-chrome-stable','/usr/bin/chromium',
+    '/usr/bin/chromium-browser','/usr/bin/microsoft-edge','/snap/bin/chromium']
+  const exe=candidates.find(p=>p&&existsSync(p))
+  assert(exe,'Set BROWSER_PATH to an installed Chrome, Edge or Chromium executable')
+  return exe
+}
+async function launch(profile,exe){
+  const child=spawn(exe,['--headless=new','--edge-skip-compat-layer-relaunch','--no-first-run','--no-default-browser-check',
+    '--user-data-dir='+profile,'--disable-background-networking','--disable-extensions',
+    '--remote-debugging-address=127.0.0.1','--remote-debugging-port=0','about:blank'],
+    {windowsHide:true,stdio:'ignore'})
+  let socket, failure
+  child.on('error',e=>failure=e)
+  const stop=async()=>{
+    if(socket?.readyState===1){
+      socket.send(JSON.stringify({id:999999,method:'Browser.close'}))
+      await Promise.race([once(child,'exit').catch(()=>{}),wait(1800)])
+    }
+    socket?.close()
+    if(child.exitCode===null && !child.killed){
+      child.kill()
+      await Promise.race([once(child,'exit').catch(()=>{}),wait(1500)])
+    }
+  }
+  try{
+    let port
+    for(let i=0;i<200&&!port;i++){
+      if(failure)throw failure
+      if(child.exitCode!==null)throw Error('Browser exited '+child.exitCode)
+      await wait(100)
+      try{port=parseInt(await readFile(join(profile,'DevToolsActivePort'),'utf8'))}catch{}
+    }
+    assert(port,'Browser did not start')
+    const tabs=await (await fetch('http://127.0.0.1:'+port+'/json/list')).json()
+    const page=tabs.find(t=>t.type==='page')
+    socket=new WebSocket(page.webSocketDebuggerUrl)
+    await once(socket,'open')
+    const pending=new Map()
+    let index=0
+    socket.onmessage=event=>{
+      const {id,result,error}=JSON.parse(event.data)
+      const p=pending.get(id)
+      if(!p)return
+      pending.delete(id);clearTimeout(p.timer)
+      if(error)p.reject(Error(error.message))
+      else p.resolve(result)
+    }
+    const send=(method,params={})=>new Promise((resolve,reject)=>{
+      const id=++index
+      const timer=setTimeout(()=>{pending.delete(id);reject(Error('Timeout: '+method))},120000)
+      pending.set(id,{resolve,reject,timer})
+      socket.send(JSON.stringify({id,method,params}))
+    })
+    const evaluate=async expression=>{
+      const r=await send('Runtime.evaluate',{expression,returnByValue:true,awaitPromise:true})
+      if(r.exceptionDetails)throw Error(r.exceptionDetails.exception?.description||r.exceptionDetails.text)
+      return r.result.value
+    }
+    await send('Network.enable')
+    await send('Network.setBlockedURLs',{urls:['http://*','https://*','ws://*','wss://*']})
+    await send('Emulation.setDeviceMetricsOverride',{width:1440,height:820,deviceScaleFactor:1,mobile:false})
+    return {stop,send,evaluate}
+  }catch(e){await stop();throw e}
+}
+async function open(tab,url){
+  const nav=await tab.send('Page.navigate',{url})
+  if(nav.errorText)throw Error(nav.errorText)
+  for(let i=0;i<300;i++){
+    await wait(100)
+    if(await tab.evaluate('location.href==='+JSON.stringify(url)+' && document.readyState==="complete"').catch(()=>false))return
+  }
+  throw Error('Local page failed to load')
+}
+export async function publish(doc,out,screenshot){
+  assert(globalThis.WebSocket,'Node 22.4+ required')
+  assert(doc?.svg && doc.sectionId && Array.isArray(doc.navigation),'Invalid Section snapshot')
+  const exe=browser(),temp=await mkdtemp(join(tmpdir(),'flow-prd-'))
+  let tab
+  try{
+    tab=await launch(join(temp,'profile'),exe)
+    let panel=new URL('../plugins/publisher/ui.html',import.meta.url)
+    if(doc.lang==='en'||(!doc.lang&&doc.navigation.some(n=>n.level===0&&n.title==='Rules'))){
+      const source=localize(await readFile(panel,'utf8'))
+      panel=pathToFileURL(join(temp,'panel.html'))
+      await writeFile(panel,source)
+    }
+    await open(tab,panel.href)
+    const payload=JSON.stringify(JSON.stringify(doc))
+    const result=await tab.evaluate('(async()=>{const doc=JSON.parse('+payload+');return await assembleSnapshot(doc,await library())})()')
+    const {summary,html}=result
+    assert(!summary.warnings.length,summary.warnings.join('\n'))
+    const file=join(temp,'preview.html')
+    await writeFile(file,html)
+    await open(tab,pathToFileURL(file).href)
+    const stats=await tab.evaluate('('+verifyViewer.toString()+')()')
+    assert.equal(stats.modules,summary.children,'Navigation mismatch')
+    assert.equal(stats.links,summary.links,'Link count mismatch')
+    assert.equal(stats.images,summary.images,'Missing prototype bitmap')
+    if(screenshot){
+      await wait(1300)
+      const {data}=await tab.send('Page.captureScreenshot',{format:'png'})
+      await writeFile(screenshot,Buffer.from(data,'base64'))
+    }
+    await writeFile(out,html)
+    return {output:resolve(out),bytes:Buffer.byteLength(html),...stats}
+  }finally{
+    try{await tab?.stop()}finally{await rm(temp,{recursive:true,force:true,maxRetries:1,retryDelay:400}).catch(()=>console.error('Temporary profile still in use: '+temp))}
+  }
+}
+async function verifyViewer(){
+  const pause=ms=>new Promise(r=>setTimeout(r,ms))
+  for(let i=0;i<200&&document.querySelector('#loading');i++)await pause(50)
+  if(document.querySelector('#loading'))throw Error('Viewer did not finish loading')
+  await document.fonts.ready
+  if([...document.fonts].some(f=>f.status==='error'))throw Error('Embedded font failed')
+  const all=q=>Array.from(document.querySelectorAll(q))
+  const modules=all('.nav-child'),links=all('#world a[data-link]'),images=all('#world image[data-source]')
+  for(const link of DOC.links){
+    if(link.target.type==='NODE'&&!DOC.anchors.some(a=>a.id===link.target.value)&&
+       !DOC.references.some(a=>a.id===link.target.value))throw Error('Broken link '+link.target.value)
+  }
+  let checkedLinks=0
+  const input=document.querySelector('#search')
+  if(modules.length){
+    input.value=DOC.navigation.find(n=>n.level===1).title.slice(0,12)
+    input.dispatchEvent(new Event('input',{bubbles:true}))
+    await pause(350)
+    if(!all('#results button').length)throw Error('Viewer search failed')
+    input.value=''
+    input.dispatchEvent(new Event('input',{bubbles:true}))
+    const internal=links.filter(l=>{
+      const t=DOC.links[Number(l.dataset.link)].target
+      return t.type==='NODE' && DOC.anchors.some(a=>a.id===t.value)
+    })
+    for(const link of internal){
+      const id=DOC.links[Number(link.dataset.link)].target.value
+      link.dispatchEvent(new MouseEvent('click',{bubbles:true,cancelable:true}))
+      if(decodeURIComponent(location.hash.slice(6))!==id)throw Error('Viewer jump failed: '+id)
+      checkedLinks++
+    }
+    const screen=DOC.anchors.find(a=>a.id===DOC.candidates[0]?.id)?.bounds
+    const idx=DOC.navigation.filter(n=>n.level===1).findIndex(n=>{
+      const b=n.moduleBounds
+      return screen&&screen.x>=b.x&&screen.x<b.x+b.width&&screen.y>=b.y&&screen.y<b.y+b.height
+    })
+    const selected=modules[Math.max(idx,0)]
+    selected.click()
+    if(!selected.classList.contains('active'))throw Error('Viewer navigation failed')
+  }
+  return {modules:modules.length,links:links.length,checkedLinks,images:images.length,offline:true}
+}
+if(process.argv[1]&&import.meta.url===pathToFileURL(process.argv[1]).href){
+  const [source,out,shot]=process.argv.slice(2)
+  if(!source||!out)throw Error('node scripts/export.mjs snapshot.json output.html [viewer.png]')
+  console.log(JSON.stringify(await publish(JSON.parse(await readFile(source,'utf8')),out,shot)))
+}

@@ -22,6 +22,26 @@ Use one object per language. Supply translations yourself or ask the agent to tr
 | prototype | 交互方案由 Agent 按最终规则编排，见[状态与连线](prototype.md) | Agent prepares the [states and controls](prototype.md) for interactive screens |
 | art | 可选，条目为 [需求名, 规则砖块编号] | Optional modules with title and items, each [asset, rule module number] |
 
+### 局部多态与整页状态 · Local variants and whole screens
+
+以下是同一规则砖块的两种标注。第 1 条旁边展示局部标签，第 2 条说明整个页面。示例使用随包画面，正式项目用同文件 Frame 的 id 或 ui 替换 demo 和 view。
+
+The first rule gets a small state comparison. The second describes a whole screen. For real work replace demo and view with an existing frame id or a ui object.
+
+```json
+{
+  "title": "路线库",
+  "items": [["连接状态", "区分在线和离线。"], ["已收藏", "沿用路线卡片细则。"]],
+  "details": [{"rule": 1, "variants": [["在线", "24543c"], ["离线", "66512f"]]}],
+  "screens": [{"demo": true, "view": "library", "wholeRule": 2}]
+}
+```
+
+- `details` 也接受 `{"rule":1,"id":"123:456","width":182,"dy":0}`。复制已有 Frame，按宽度等比缩放，dy 相对本条标题顶部。绝对定位在文字列右侧留白。只在实际有空间时放置，冲突时换位置或单独展示。局部小样不占主屏序号。
+- For cards or icons, supply a same-file frame id and optional width and dy instead of variants. The offset starts at the rule heading. Small previews ignore auto layout and stay outside the main screen sequence. If space is insufficient, move or separate the preview.
+- `wholeRule` 和普通 marks 不混用。将内嵌 ui 的标注序号设为 0。整页编号为右下角 72 × 72 的无箭头实例，可用 `inset: [37, 41]` 指定右、下间距。检查按钮与导航遮挡。
+- Choose wholeRule for an overall state whose controls need no further explanation. Omit marks and use 0 for ui field markers. The arrowless 72 × 72 instance sits at the bottom right. Optional inset values are right and bottom distances. Verify it clears all controls.
+
 ### 无原型时 · Illustrations without source screens
 
 有品牌规范时沿用品牌色。否则 Agent 根据功能框架判断行业，可显式设置 industry。未指定时生成器根据方案名、业务路径和规则标题推断。只有关键数据和主操作使用主色。无明确行业时回到中性色。已有 screens 保持原有样式。

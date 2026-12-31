@@ -6,7 +6,9 @@ Use these tools for manual editing. The agent workflow does not require this set
 
 ### Install once
 
-In a Figma Design file on **desktop**, choose **Plugins → Development → Import plugin from manifest**. Import the four files named `manifest.json` below. Keep the folders in place. These are local development builds. No build step, API key or team library is required. The plugins have not been submitted to Community.
+[Download the plugin bundle](https://github.com/shenjianb/figma-flow-prd/archive/refs/heads/main.zip). If you already have a generated spec, choose only the tools you need from `plugins/adaptive`, `plugins/aim` and `plugins/publisher`. The `flow` plugin is optional for creating sections and component kits manually.
+
+In a Figma Design file on **desktop**, choose **Plugins → Development → Import plugin from manifest**. Import each selected folder’s `manifest.json` once. Keep the folders in place. These are local development builds. No build step, API key or team library is required. The plugins have not been submitted to Community.
 
 | Directory | Tool |
 | --- | --- |

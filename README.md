@@ -49,14 +49,30 @@ Agent 按 [SKILL.md](SKILL.md) 执行，启动前自动检查环境。首次连�
 
 ### 02　整份方案
 
-「山径」扩展示例把路线收藏和行程规划放在同一栏。**21 块纯文字规则与 21 块带原型的说明**按序交错排列。短砖块下方接着排下一块，无需等旁边的长砖块结束。点击图片可查看大图。
+「山径」的 21 个模块按编号向下延展。第 4 块并排对比保存前和保存中，第 20 块用 Wrap 把 6 屏自动排成两行，第 21 块沿长规则纵排。点击图片查看大图。
 
-![山径路线收藏全貌，42 个规则模块按内容高度交错向下延展](docs/document-zh.png)
+<p align="center"><a href="docs/document-zh.png"><img src="docs/document-zh.png" width="620" alt="山径方案全貌，纯文字、单屏、双屏、六屏换行与纵排交错排列"></a></p>
 
 ### 03　收到 HTML 的人
 
 下载后用浏览器打开，试着搜索「撤销」，或从右侧美术索引跳到「移除反馈」。支持目录、缩放和返回上一处。外部引用仍遵循原文件权限。
 
 ![离线 HTML 阅读界面](docs/zh-screens.png)
+
+### 04　生成后的手动调整
+
+改顺序、补标注、重新发 HTML，直接在 Figma 桌面端完成。这三步在本地运行，无需调用 Agent，也不消耗模型 Token。
+
+![操作示意，按序号重排砖块、指向收藏按钮、导出 HTML](docs/manual-zh.svg)
+
+**[下载三个插件的合集 ZIP](https://github.com/shenjianb/figma-flow-prd/archive/refs/heads/main.zip)**　解压并保留文件夹。打开有编辑权限的 Figma Design 文件，选择 **Plugins → Development → Import plugin from manifest**，按需导入下表目录中的 `manifest.json`。每个插件导入一次，以后从 **Plugins → Development** 运行。
+
+| 要做什么 | 插件与安装目录 | 操作 |
+| --- | --- | --- |
+| 调顺序 | [Adaptive Flow Layout](plugins/adaptive) · `plugins/adaptive` | 只改「序号」文本，保持从 1 连续编号。选「瀑布容器(FlowLayout)」，开启 **Auto height**，点 **Arrange**。 |
+| 补标注 | [Annotate Aim](plugins/aim) · `plugins/aim` | 选「原型」内的控件，点 **Create + aim**。重指向时同时选标记和目标，点 **Point to target**，核对右栏编号。 |
+| 发新版 | [Section 发布器 0.16](plugins/publisher) · `plugins/publisher` | 选整份方案的 **Section**，点 **导出 HTML**。未自动下载时点保存图标，用浏览器打开新文件，检查目录和跳转。 |
+
+旧 HTML 不会自动更新。手动调整后若内容超出 Section，先扩高外框，再导出。[查看图文步骤](docs/manual.zh.md)
 
 [Agent 执行说明](docs/agent.md) · [无原型与多语言](docs/format.md) · [可选手动工具](docs/manual.zh.md) · [维护与更新](docs/maintenance.md)

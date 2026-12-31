@@ -10,6 +10,7 @@ class Node {
  setSharedPluginData(ns,k,v){this.data[k]=v}
  getSharedPluginData(ns,k){return this.data[k]}
  resize(w,h){this.w=w;this.h=h}
+ rescale(k){this.w*=k;this.h*=k}
  resizeWithoutConstraints(w,h){this.resize(w,h)}
  findAll(fn){return (this.children||[]).flatMap(c=>[...(fn(c)?[c]:[]),...c.findAll(fn)])}
  findOne(fn){return this.findAll(fn)[0]}
@@ -36,7 +37,7 @@ class Node {
  if(this.type==='TEXT'){
    const measure=s=>[...s].reduce((v,c)=>v+(c.charCodeAt(0)>255?1:.55)*this.fontSize,0)
    this.lines=['']
-   if(!this.textAutoResize)this.w=measure(this.characters)
+   if(!this.textAutoResize||this.textAutoResize==='WIDTH_AND_HEIGHT')this.w=measure(this.characters)
    for(const c of this.characters){
     if(measure(this.lines.at(-1)+c)>this.w+.01)this.lines.push('')
     this.lines[this.lines.length-1]+=c
@@ -45,7 +46,7 @@ class Node {
  }
  if(this.layoutMode==='NONE')return
  let x=this.paddingLeft||0,y=this.paddingTop||0,mx=x,my=y
- for(const c of this.children.filter(c=>c.visible)){
+ for(const c of this.children.filter(c=>c.visible&&c.layoutPositioning!=='ABSOLUTE')){
    c.layout()
    if(this.layoutWrap==='WRAP'&&x+c.w>this.maxWidth){x=0;y=my+this.counterAxisSpacing}
    c.x=x;c.y=y;mx=Math.max(mx,x+c.w);my=Math.max(my,y+c.h)
@@ -66,13 +67,35 @@ async function fixture(d){
  const {doc,entries}=ctx.PublisherCore.scan(root)
  assert.deepEqual(Array.from(doc.warnings),[])
  assert.equal(doc.navigation.filter(n=>n.level===1).length,d.rules.length+(d.art||[]).length)
- assert.equal(doc.candidates.length,d.rules.reduce((a,r)=>a+(r.screens?.length||Number(!d.textOnly&&!!(r.ui||r.kind==='frontend'))),0))
+ assert.equal(doc.candidates.length,d.textOnly?0:d.rules.reduce((a,r)=>a+(r.screens?.length||Number(!!(r.ui||r.kind==='frontend')))+(r.details?.length||0),0))
  for(const n of root.findAll(n=>n.name==='AnnotateAim'))assert.equal(n.parent.name,'原型')
  for(const link of doc.texts.flatMap(t=>t.links))assert(doc.anchors.some(a=>a.id===link.target.value))
  return {doc,entries,root}
 }
 module.exports={ctx,fixture}
 if(require.main===module)(async()=>{
+ const spec={name:'Test',lang:'en',path:'Library',rules:[{title:'Library',items:[['Mode','Online or offline'],['Saved','Saved routes']],
+   details:[{rule:1,variants:[['Online','24543c'],['Offline','66512f']]}],
+   screens:[{demo:true,view:'library',wholeRule:2}]}]}
+ const {root:detail}=await fixture(spec)
+ const rules=detail.findOne(n=>n.name==='文字规则')
+ const sample=rules.children.find(n=>n.name==='原型')
+ assert.equal(sample.layoutPositioning,'ABSOLUTE')
+ const badge=detail.findOne(n=>n.name==='AnnotateAim')
+ assert.equal(badge.width,72);assert.equal(badge.height,72)
+ assert.equal(badge.x,390-37-72);assert.equal(badge.y,844-41-72)
+ assert.equal(badge.findOne(n=>n.name==='Arrow').visible,false)
+ assert.equal(badge.findOne(n=>n.name==='序号').characters,'2')
+ await fixture({...spec,textOnly:true})
+ spec.rules[0].details=[]
+ const plain=await fixture(spec)
+ assert.equal(plain.root.findOne(n=>n.name==='文字规则').height,rules.height)
+ spec.rules[0].details=[{rule:1,variants:[['x'.repeat(140),'24543c']]}]
+ await assert.rejects(ctx.generate(spec),/Keep local example/)
+ spec.rules[0].details=[]
+ spec.rules[0].screens[0].marks=[[1,10,10]]
+ await assert.rejects(ctx.generate(spec),/one wholeRule/)
+ console.log('OK absolute samples, arrowless badges, export and conflict checks')
  const pack=ctx.pack
  const {placed}=pack(3650,[{width:1400,height:700},{width:1400,height:500},{width:1400,height:100},{width:1400,height:300}])
  assert.equal(placed[2].y,580)

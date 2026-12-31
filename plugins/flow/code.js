@@ -263,6 +263,82 @@ function mark(master,screen,n,x,y,angle=0){
   a.findOne(t=>t.name==='序号').characters=String(n)
   return a
 }
+// An overview number describes the entire screen, not a single control.
+function overviewMark(master,screen,n,inset=[37,41]){
+  const [right,bottom]=inset
+  const x=screen.width-right-72
+  let y=screen.height-bottom-72
+  const controls=screen.children.filter(c=>c.visible&&/button|secondary|主操作|按钮|操作区/i.test(c.name))
+  for(const c of controls.sort((a,b)=>b.y-a.y)){
+    if(x<c.x+c.width+10 && x+82>c.x && y<c.y+c.height+10 && y+82>c.y)y=c.y-88
+  }
+  check([right,bottom,x,y].every(v=>Number.isFinite(v)&&v>=10),'Check whole-screen badge margins')
+  check(y>=screen.height/2,'No clear space for a lower-right badge')
+  const a=master.createInstance()
+  screen.appendChild(a)
+  if(screen.layoutMode!=='NONE')a.layoutPositioning='ABSOLUTE'
+  const slot=a.children.find(c=>c.name==='SlotRotate')
+  const arrow=slot && slot.findOne(c=>c.name==='Arrow')
+  check(arrow,'Missing AnnotateAim arrow')
+  arrow.visible=false
+  a.findOne(c=>c.type==='TEXT'&&c.name==='序号').characters=String(n)
+  a.rescale(72/a.width)
+  a.x=x;a.y=y
+  check(Math.abs(a.height-72)<.01,'Use a square AnnotateAim component')
+  return a
+}
+async function localExamples(rules,items,details){
+  const rows=rules.children.filter(n=>n.type==='TEXT')
+  const occupied=[]
+  for(const detail of details){
+    const {rule,id,variants}=detail
+    check(Number.isInteger(rule)&&items[rule-1]&&!!id!==!!variants,'Check local example rule and source')
+    const head=rows[(rule-1)*2],desc=rows[(rule-1)*2+1]
+    let sample
+    if(id){
+      const src=await figma.getNodeByIdAsync(id)
+      check(src&&src.type==='FRAME'&&src.parent.type!=='INSTANCE','Use a local component-state Frame')
+      sample=src.clone()
+      rules.appendChild(sample)
+      sample.layoutPositioning='ABSOLUTE'
+      const width=detail.width||Math.min(sample.width,268)
+      check(width>0&&width<=rules.width,'Invalid local sample width')
+      sample.rescale(width/sample.width)
+    }else{
+      check(Array.isArray(variants)&&variants.length>0,'Missing variant labels')
+      sample=box(rules,'原型',1,52)
+      sample.layoutPositioning='ABSOLUTE'
+      let x=0
+      for(const [text,color] of variants){
+        check(text && /^[0-9a-f]{6}$/i.test(color),'Use [label, hex color] for each local state')
+        const chip=box(sample,'状态',1,52,color,x,0)
+        chip.cornerRadius=10
+        const t=label(chip,'状态名',text,24,true)
+        t.x=16;t.y=9;chip.resize(t.width+32,52);x+=chip.width+12
+      }
+      sample.resize(x-12,52)
+    }
+    sample.name='原型'
+    const x=rules.width-sample.width,y=detail.dy===undefined?
+      head.y+Math.max(0,(head.height-sample.height)/2):head.y+detail.dy
+    const bottom=y+sample.height
+    check(x>=0 && y>=head.y && bottom<=desc.y+desc.height,'Keep local example beside its own rule')
+    for(const row of [head,desc]){
+      if(y>=row.y+row.height || bottom<=row.y)continue
+      const probe=row.clone()
+      try{
+        rules.appendChild(probe)
+        probe.layoutPositioning='ABSOLUTE'
+        probe.layoutSizingHorizontal='FIXED'
+        probe.textAutoResize='WIDTH_AND_HEIGHT'
+        check(probe.width+24<=x,'No clear space beside rule '+rule+'. Move the sample or use a separate screen.')
+      }finally{probe.remove()}
+    }
+    check(!occupied.some(([a,b])=>y<b+8&&bottom+8>a),'Local samples overlap')
+    sample.x=x;sample.y=y
+    occupied.push([y,bottom])
+  }
+}
 function arrange(p,screens,rules,available){
   const col=stack(p,'原型与标注','VERTICAL',40)
   for(const s of screens)col.appendChild(s)
@@ -354,12 +430,12 @@ async function generate(d,buildingKit=false){
           targets.push(b)
           const screens=[]
           const supplied=r.screens&&r.screens.length
-          const specs=supplied?r.screens:!d.textOnly&&(r.ui||r.kind==='frontend')?[{illustration:true}]:[]
+          const specs=d.textOnly?[]:supplied?r.screens:r.ui||r.kind==='frontend'?[{illustration:true}]:[]
           for(const spec of specs){
             let s
             let marks=spec.marks||[]
-            if(!supplied&&spec.illustration){
-              const generated=illustrate(body,d,r)
+            if(spec.ui||(!supplied&&spec.illustration)){
+              const generated=illustrate(body,d,spec.ui?{...r,ui:spec.ui}:r)
               s=generated.screen;marks=generated.marks
             }else if(spec.demo===true)s=demo(body,d.lang==='en',spec.view)
             else{
@@ -368,6 +444,13 @@ async function generate(d,buildingKit=false){
               s=src.clone();body.appendChild(s);s.name='原型'
             }
             screens.push(s)
+            if(spec.wholeRule!==undefined){
+              const n=spec.wholeRule
+              check(Number.isInteger(n)&&r.items[n-1]&&!marks.length,'Use one wholeRule without detail marks')
+              for(const m of [...s.children])if(m.type==='INSTANCE'&&m.name==='AnnotateAim')m.remove()
+              if(!pointer&&!master){master=aimMaster(page);master.x=root.x+9800;master.y=root.y}
+              overviewMark(pointer||master,s,n,spec.inset)
+            }
             for(const [n,x,y,angle] of marks){
               check(Number.isInteger(n) && r.items[n-1],'编号无对应规则 / Unmatched aim')
               if(!pointer && !master){master=aimMaster(page);master.x=root.x+9800;master.y=root.y}
@@ -375,6 +458,7 @@ async function generate(d,buildingKit=false){
             }
           }
           if(screens.length)arrange(body,screens,rules,flow.width-2*pad-rules.width-40)
+          if(!d.textOnly&&r.details)await localExamples(rules,r.items,r.details)
         }
         if(slot){
           for(const child of body.children)slot.appendChild(child)

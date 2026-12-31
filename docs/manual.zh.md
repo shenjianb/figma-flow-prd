@@ -6,6 +6,8 @@
 
 ### 一次安装
 
+[下载插件合集 ZIP](https://github.com/shenjianb/figma-flow-prd/archive/refs/heads/main.zip)。已有 Agent 生成的方案时，只需从解压后的 `plugins` 中按需导入 `adaptive`、`aim`、`publisher`。只有需要手动建分区或组件时才需要 `flow`。
+
 在 **Figma 桌面版 → Design 文件 → Plugins → Development → Import plugin from manifest** 依次导入下列目录中的 `manifest.json`。保留解压目录。插件本地运行，无需编译、API Key 或团队组件库。当前提供开发插件包，尚未上架 Community。
 
 | 导入路径 | 作用 |

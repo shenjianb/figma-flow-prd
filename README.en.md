@@ -49,14 +49,30 @@ Each marker points to the rule with the same number. Without source screens, the
 
 ### 02　The full spec
 
-This extended Trail example combines saved routes and trip planning. **21 text blocks alternate with 21 annotated screens** in a fixed-width column. The next block starts wherever space opens beneath a shorter one. Click the image to zoom in.
+Follow 21 modules down the Trail spec. Block 4 compares two save states side by side. Block 20 wraps six screens into two rows. Block 21 stacks screens alongside longer rules. Click the image to zoom in.
 
-![Full Trail spec with 42 staggered modules flowing down the page](docs/document-en.png)
+<p align="center"><a href="docs/document-en.png"><img src="docs/document-en.png" width="620" alt="Trail overview with text, single screens, side-by-side comparisons, wrapping and vertical layouts"></a></p>
 
 ### 03　The reader’s view
 
 Open the downloaded file in a browser. Search for “Undo” or follow the design index to “Removal receipt”. Use the outline, zoom controls and Back to explore. External references retain their original permissions.
 
 ![Offline HTML viewer](docs/en-screens.png)
+
+### 04　Manual adjustments after generation
+
+Reorder blocks, add markers and publish a fresh HTML file directly in Figma desktop. These local actions require no agent calls and use no model tokens.
+
+![Illustrated steps for arranging blocks, marking Save and exporting HTML](docs/manual-en.svg)
+
+**[Download all three plugins in one ZIP](https://github.com/shenjianb/figma-flow-prd/archive/refs/heads/main.zip)**. Extract the archive and keep the folder in place. Open an editable Figma Design file and choose **Plugins → Development → Import plugin from manifest**. Select `manifest.json` in each folder you need. Import once, then run the tools from **Plugins → Development**.
+
+| Task | Plugin and folder | Steps |
+| --- | --- | --- |
+| Reorder | [Adaptive Flow Layout](plugins/adaptive) · `plugins/adaptive` | Edit the values in 序号, keeping consecutive numbers from 1. Keep layer names intact. Select 瀑布容器(FlowLayout), enable **Auto height** and click **Arrange**. |
+| Annotate | [Annotate Aim](plugins/aim) · `plugins/aim` | Select a control inside 原型 and click **Create + aim**. To retarget, select the marker and control together and click **Point to target**. Match the number to the rule. |
+| Publish | [Section Publisher 0.16](plugins/publisher) · `plugins/publisher` | Select the entire **Section** and click **导出 HTML**. Use the save icon if the download does not start. Open the new file in a browser and check navigation and links. |
+
+If the content extends beyond the Section, expand it before exporting. Earlier HTML files stay unchanged. [Illustrated instructions](docs/manual.en.md)
 
 [Agent workflow](docs/agent.md) · [Text-only and multilingual specs](docs/format.md) · [Optional desktop tools](docs/manual.en.md) · [Maintenance](docs/maintenance.md)

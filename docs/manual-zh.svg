@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 182" width="900" height="182" role="img" aria-labelledby="title">
+<title id="title">手动操作示意 · 砖块重排、数字标记、离线 HTML</title>
+<style>
+text{font:600 15px system-ui,sans-serif;fill:#f9fafb}
+.n{font-size:14px;fill:#a3f6d4}
+@media (prefers-reduced-motion:no-preference){
+.first{animation:first 8s ease-in-out infinite}
+.last{animation:last 8s ease-in-out infinite}
+.pin{animation:pin 8s ease-in-out infinite}
+.export{animation:save 8s ease-in-out infinite}
+@keyframes first{0%,5%,98%,100%{transform:translate(98px,38px)}17%,88%{transform:translate(0,0)}}
+@keyframes last{0%,5%,98%,100%{transform:translate(-98px,-38px)}17%,88%{transform:translate(0,0)}}
+@keyframes pin{0%,28%,98%,100%{opacity:0;transform:translate(20px,-15px)}40%,88%{opacity:1;transform:translate(0,0)}}
+@keyframes save{0%,55%,98%,100%{opacity:0;transform:translate(-24px,0)}70%,88%{opacity:1;transform:translate(0,0)}}
+}
+</style>
+<rect width="900" height="182" rx="16" fill="#171b20"/>
+<path stroke="#343d46" d="M300 20v142M600 20v142"/>
+<g text-anchor="middle">
+<text x="150" y="33">01　按序号重排</text>
+<text x="450" y="33">02　添加标记</text>
+<text x="750" y="33">03　导出 HTML</text>
+</g>
+<g transform="translate(56 57)">
+<rect x="98" width="90" height="30" rx="6" fill="#33404c"/>
+<text class="n" x="109" y="20">2</text>
+<rect y="56" width="90" height="36" rx="6" fill="#33404c"/>
+<text class="n" x="11" y="79">3</text>
+<g class="first"><rect width="90" height="48" rx="6" fill="#245844"/>
+<text class="n" x="11" y="22">1</text><path stroke="#a3f6d4" stroke-width="3" d="M32 16h43M32 25h30"/></g>
+<g class="last"><rect x="98" y="38" width="90" height="54" rx="6" fill="#324c64"/>
+<text class="n" x="109" y="61">4</text><path stroke="#a3bace" stroke-width="3" d="M130 55h43M130 64h30M130 73h36"/></g></g>
+<rect x="352" y="56" width="196" height="99" rx="12" fill="#26303b"/>
+<path stroke="#80919c" stroke-width="5" stroke-linecap="round" d="M374 77h88M374 90h54"/>
+<rect x="372" y="108" width="110" height="31" rx="8" fill="#a3f6d4"/>
+<text text-anchor="middle" x="427" y="129" style="fill:#10332c">收藏路线</text>
+<g class="pin"><g fill="#16191c" stroke="#ffc800" stroke-width="3"><path d="M488 123l11-6v12z" stroke-linejoin="round"/>
+<circle cx="516" cy="123" r="14"/></g><text x="516" y="128" text-anchor="middle">1</text></g>
+<rect x="637" y="61" width="65" height="87" rx="6" fill="#33404c"/>
+<path stroke="#a3f6d4" stroke-width="4" d="M649 77h27M649 90h40M649 103h40M649 116h32M649 129h22"/>
+<path stroke="#a3f6d4" stroke-width="2" fill="none" d="M711 104h22m-7-7 7 7-7 7"/>
+<g class="export"><rect x="745" y="56" width="115" height="98" rx="8" fill="#26303b" stroke="#63788b"/>
+<path fill="none" stroke="#63788b" d="M745 76h115M772 76v78"/>
+<path stroke="#a3f6d4" stroke-width="4" d="M754 66h4m4 0h4m4 0h4"/>
+<path stroke="#80919c" stroke-width="3" d="M752 90h13M752 100h13M752 110h13M752 120h13"/>
+<text text-anchor="middle" x="816" y="120" class="n">.html</text></g>
+</svg>

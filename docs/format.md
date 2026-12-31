@@ -12,7 +12,8 @@ Use one object per language. Supply translations yourself or ask the agent to tr
 | lang | zh、en、ja、ko 提供分区名预设 | Presets for section headings only |
 | labels | 自定义四个分区标题，可覆盖预设 | Override headings in log, outline, rules, art order |
 | font | 可选字体族，需 Regular 和 Bold | Optional family with Regular and Bold. Custom fonts use editable frames. |
-| log | 可选更新记录 | Optional change note |
+| changes | 如 [{"date":"2026/12/31","text":"支持离线查看","target":11}]。target 为规则序号，自动加「查看」链接。 | Dated entries, newest first. Each target is a rule number linked by View. Override with viewLabel for other languages. |
+| log | 兼容旧记录 | Legacy note |
 | path | 用 → 分隔业务短语 | Separate steps with → |
 | pathTargets | 对应各短语的规则砖块编号，从 1 开始 | Optional one-based target per step |
 | rules | 按顺序填写 title 与 items，条目为 [功能点, 描述] | Ordered modules with title and items, each [heading, description] |

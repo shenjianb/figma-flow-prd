@@ -357,7 +357,7 @@ function arrange(p,screens,rules,available){
 }
 
 const groups={
-  zh:['更新日志','功能框架','基础功能','美术需求'],
+  zh:['更新记录','功能框架','基础功能','美术需求'],
   en:['Changes','Feature map','Rules','Art'],
   ja:['変更履歴','機能構成','基本機能','アート'],
   ko:['변경 기록','기능 구조','기본 기능','디자인']
@@ -369,6 +369,8 @@ async function generate(d,buildingKit=false){
   const page=figma.currentPage
   const kit=!buildingKit && !d.font && page.children.find(n=>n.type==='FRAME' && n.getSharedPluginData('flow.prd','kit')==='1')
   const template=kit && kit.children.find(n=>n.type==='COMPONENT' && n.name===BRICK)
+  const header=template&&template.children.find(n=>n.name===NAV)
+  if(header&&header.layoutMode==='HORIZONTAL'&&header.counterAxisAlignItems!=='MAX')header.counterAxisAlignItems='MAX'
   const pointer=kit && kit.children.find(n=>n.type==='COMPONENT' && n.name==='AnnotateAim')
   const x=page.children.reduce((right,n)=>Math.max(right,n.x+n.width+400),0)
   const root=figma.createSection()
@@ -385,11 +387,23 @@ async function generate(d,buildingKit=false){
     }
     function heading(c,title){label(c,'导航1级-'+title,title,128,true,'ffffff',c.width-200)}
     const links=[],targets=[]
-    if(d.log){
+    const notes=[],changes=d.changes&&d.changes.length?d.changes.slice():d.log?[{text:d.log,target:d.logTarget||1}]:[]
+    if(changes.length){
       const log=column('日志区',100,2700,'17493d')
-      heading(log,names[0]);label(log,'记录',d.log,64,false,'dbf7ed',2500)
+      heading(log,names[0])
+      const view=d.viewLabel||({zh:'查看',en:'View',ja:'表示',ko:'보기'})[d.lang]||'View'
+      const now=new Date(),today=[now.getFullYear(),now.getMonth()+1,now.getDate()].map(n=>String(n).padStart(2,'0')).join('/')
+      let last
+      for(const entry of changes.sort((a,b)=>(b.date||today).localeCompare(a.date||today))){
+        const day=entry.date||today
+        check(entry.text&&Number.isInteger(entry.target)&&d.rules[entry.target-1],'Invalid change target')
+        if(last!==day)label(log,'日期',day,72,true,'ffffff',2500)
+        last=day
+        const line=entry.text.trim()+(d.lang==='zh'?'，':' · ')+view
+        notes.push([label(log,'记录',line,64,false,'dbf7ed',2500),line.length,view.length,entry.target])
+      }
     }
-    const main=column('规则区',d.log?3000:100,3850,'292a2d')
+    const main=column('规则区',changes.length?3000:100,3850,'292a2d')
     heading(main,names[1])
     const path=label(main,'业务路径',d.path,64,true,'a3f6d4',3650)
     async function populate(c,title,list,art){
@@ -408,6 +422,7 @@ async function generate(d,buildingKit=false){
         }else{
           b=stack(flow,BRICK,'VERTICAL',32)
           const nav=stack(b,NAV,'HORIZONTAL',36)
+          nav.counterAxisAlignItems='MAX'
           label(nav,'序号',i+1,112,true)
           label(nav,'标题',r.title,88,true,'ffffff',1200)
           body=stack(b,'模块/内容区','HORIZONTAL',40)
@@ -470,6 +485,7 @@ async function generate(d,buildingKit=false){
       })
       if(dependencies.length)targets[i].setSharedPluginData('flow.prd','dependencies',JSON.stringify([...new Set(dependencies)]))
     }
+    for(const [t,end,len,n] of notes)t.setRangeHyperlink(end-len,end,{type:'NODE',value:targets[n-1].id})
     if(d.pathTargets){
       const parts=d.path.split('→')
       check(parts.length===d.pathTargets.length,'检查路径 / Check pathTargets')

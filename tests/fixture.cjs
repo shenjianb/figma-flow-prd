@@ -64,6 +64,7 @@ const ctx=vm.createContext({figma})
 for(const p of ['flow','publisher'])vm.runInContext(fs.readFileSync('plugins/'+p+'/code.js','utf8').split('figma.showUI(__html__,{width:470')[0],ctx)
 async function fixture(d){
  const root=await ctx.generate(d)
+ for(const nav of root.findAll(n=>n.name==='导航2级-序号&标题'))assert.equal(nav.counterAxisAlignItems,'MAX')
  const {doc,entries}=ctx.PublisherCore.scan(root)
  assert.deepEqual(Array.from(doc.warnings),[])
  assert.equal(doc.navigation.filter(n=>n.level===1).length,d.rules.length+(d.art||[]).length)

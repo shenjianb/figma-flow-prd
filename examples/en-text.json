@@ -1,7 +1,7 @@
 {
   "name": "Trail / 1.0",
   "lang": "en",
-  "log": "1.0   Saved routes\n\nAdded the library and offline view.\nRetry failed saves, remove routes and undo removal.",
+  "changes": [{"date":"2026/12/31","text":"Added offline access to saved routes","target":11}],
   "path": "Details → Save → Library → Remove → Undo",
   "pathTargets": [
     2,

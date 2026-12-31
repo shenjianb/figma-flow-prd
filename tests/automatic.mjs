@@ -12,11 +12,17 @@ other.svg=other.svg.replaceAll('Noto Sans SC','Inter')
 const converted=await publish(other,'artifacts/fallback.html')
 assert.equal(converted.fontFallbacks[0].from,'Inter')
 assert.equal(converted.fontFallbacks[0].to,'Noto Sans SC')
-assert.equal(converted.checkedLinks,14)
+assert.equal(converted.checkedLinks,15)
 assert(other.fonts.every(f=>f.family==='Inter'))
 for(const name of ['en-screens','zh-screens','zh-text','en-text']){
   const doc=JSON.parse(await read('tests/snapshots/'+name+'.json'))
   const data=JSON.parse(await read('examples/'+name+'.json'))
+  const headings=doc.navigation.filter(n=>n.level===1)
+  for(const [i,a] of doc.anchors.filter(a=>a.name==='标题').entries()){
+    const b=headings[i].bounds
+    assert.equal(a.bounds.y+a.bounds.height,b.y+b.height)
+  }
+  assert.equal(doc.texts[1].links[0].target.value,headings[data.changes[0].target-1].id.split(';')[0].slice(1))
   const payload=JSON.stringify(doc)
   let offset=0
   const result=await flowPRD({
@@ -36,8 +42,8 @@ for(const name of ['en-screens','zh-screens','zh-text','en-text']){
     }
   })
   assert.equal(result.modules,21)
-  assert.equal(result.links,14)
-  assert.equal(result.checkedLinks,14)
+  assert.equal(result.links,15)
+  assert.equal(result.checkedLinks,15)
   assert.equal(result.images,name.endsWith('text')?0:9)
   assert(doc.height>doc.width*.7)
   const modules=doc.navigation.filter(n=>n.level===1)

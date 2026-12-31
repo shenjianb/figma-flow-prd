@@ -49,9 +49,11 @@ Agent 按 [SKILL.md](SKILL.md) 执行，启动前自动检查环境。首次连�
 
 ### 02　整份方案
 
-「山径」的 21 个模块按编号向下延展。第 4 块并排对比保存前和保存中，第 20 块用 Wrap 把 6 屏自动排成两行，第 21 块沿长规则纵排。点击图片查看大图。
+左侧是「山径」的 21 个模块，右侧放大了第 20 块。**同一块内的 6 个原型用 Wrap 自动排成 3 列 2 行**，屏内数字对应右侧的 6 条规则。
 
-<p align="center"><a href="docs/document-zh.png"><img src="docs/document-zh.png" width="620" alt="山径方案全貌，纯文字、单屏、双屏、六屏换行与纵排交错排列"></a></p>
+![左侧为方案全貌，右侧为同一砖块内 6 个原型自动换行的放大图](docs/overview-wrap-zh.png)
+
+[查看完整长图](docs/document-zh.png)
 
 ### 03　收到 HTML 的人
 

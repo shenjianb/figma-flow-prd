@@ -39,8 +39,8 @@ The first rule gets a small state comparison. The second describes a whole scree
 
 - `details` 也接受 `{"rule":1,"id":"123:456","width":182,"dy":0}`。复制已有 Frame，按宽度等比缩放，dy 相对本条标题顶部。绝对定位在文字列右侧留白。只在实际有空间时放置，冲突时换位置或单独展示。局部小样不占主屏序号。
 - For cards or icons, supply a same-file frame id and optional width and dy instead of variants. The offset starts at the rule heading. Small previews ignore auto layout and stay outside the main screen sequence. If space is insufficient, move or separate the preview.
-- `wholeRule` 和普通 marks 不混用。将内嵌 ui 的标注序号设为 0。整页编号为右下角 72 × 72 的无箭头实例，可用 `inset: [37, 41]` 指定右、下间距。检查按钮与导航遮挡。
-- Choose wholeRule for an overall state whose controls need no further explanation. Omit marks and use 0 for ui field markers. The arrowless 72 × 72 instance sits at the bottom right. Optional inset values are right and bottom distances. Verify it clears all controls.
+- `wholeRule` 和普通 marks 不混用。内嵌 ui 的标注序号设为 0。整页编号锁定为 72 × 72，隐藏箭头，距单屏右、下边界各 38 px。约束设为 Right 与 Bottom，旧的 inset 设置不再生效。为标记留出空间，检查缩放画框后标记与按钮互不遮挡。
+- Use wholeRule for an entire screen. Omit marks and use 0 for ui field markers. The locked, arrowless 72 × 72 instance uses Right and Bottom constraints and stays 38 px from both edges. Legacy inset overrides are ignored. Reserve space and check the offsets when resizing the frame.
 
 ### 无原型时 · Illustrations without source screens
 

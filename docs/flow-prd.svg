@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 264" width="1200" height="264" role="img" aria-labelledby="brand">
+  <title id="brand">Flow PRD</title>
+  <rect width="1200" height="264" rx="20" fill="#15191e"/>
+  <g transform="translate(65 80)" fill="#f9f8f4" fill-rule="evenodd">
+    <path d="M0 3H72V23H23V45H65V65H23V104H0ZM82 0H104V104H82Z"/>
+    <path d="M155 26a40 40 0 1 0 0 80 40 40 0 1 0 0-80M155 45a18 21 0 1 0 0 42 18 21 0 1 0 0-42"/>
+    <path d="M195 28H218L230 76 244 28H264L278 76 290 28H312L289 104H267L254 59 240 104H218Z"/>
+    <path d="M342 48H365C392 48 392 84 365 84H352V104H342ZM352 57V75H365C378 75 378 57 365 57ZM395 48H419C444 48 446 77 428 82L443 104H431L417 84H405V104H395ZM405 57V75H418C432 75 432 57 418 57ZM454 48H474C512 48 512 104 474 104H454ZM464 57V95H474C498 95 498 57 474 57Z"/>
+  </g>
+  <g transform="translate(641 36)">
+    <rect width="197" height="192" rx="10" fill="#4d95df"/>
+    <rect x="205" width="157" height="72" rx="10" fill="#ef862c"/>
+    <rect x="370" width="125" height="124" rx="10" fill="#36c883"/>
+    <rect x="205" y="80" width="157" height="112" rx="10" fill="#a078d2"/>
+    <rect x="370" y="132" width="125" height="60" rx="10" fill="#f25d4b"/>
+    <g fill="none" stroke="#fff" stroke-width="3.5" stroke-linejoin="round">
+      <path d="M92 91L99 86V106"/>
+      <path d="M277 32C278 23 293 24 289 33Q288 36 277 46H291"/>
+      <path d="M426 52H439L431 61C443 58 442 73 432 72Q427 72 425 68"/>
+      <path d="M287 146V126L276 140H292"/>
+      <path d="M439 152H428L427 161C440 154 443 172 432 172Q427 172 425 168"/>
+    </g>
+  </g>
+</svg>

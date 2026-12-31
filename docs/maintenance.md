@@ -24,6 +24,15 @@ node tests/preview.cjs
 fixture 检查布局和标记。automatic 用随包 Figma 快照和本地 Chromium 重新生成四份 HTML 与阅读截图，检查内部链接、搜索和分片传输。preview 仅检查手动面板，需要 Playwright，产物位于 artifacts/。
 Run fixture for layout and marker checks. The automatic test regenerates public examples from captured Figma snapshots in a local browser. The optional preview test uses Playwright and writes to artifacts/. Use synthetic data for public fixtures. Never commit customer data.
 
+### 首页成品包 · Sample downloads
+
+首页 ZIP 只收录中英文图文版和纯文字版 HTML。更新样例后，在仓库根目录暂存四份 HTML，再从暂存区生成压缩包。Keep the four standalone HTML files at the archive root. After updating the examples, stage the HTML files and rebuild from the index.
+
+```sh
+git add examples/zh-screens.html examples/zh-text.html examples/en-screens.html examples/en-text.html
+git -c core.autocrlf=false archive --format=zip --output=examples/flow-prd-output.zip "$(git write-tree):examples" zh-screens.html zh-text.html en-screens.html en-text.html
+```
+
 ### Community 发布前 · Before Community submission
 
 仓库提供本地清单。发布时请在发布者账号下为每个插件准备独立的 Figma 注册 ID，使用发布副本替换本地 id，保留网络白名单 none。在桌面端导入并逐一验证后按 [Figma 发布指南](https://developers.figma.com/docs/plugins/publishing/) 提交。审核上线后再将社区链接写入两份 README。

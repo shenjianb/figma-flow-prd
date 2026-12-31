@@ -1,10 +1,10 @@
-# Flow PRD
+**中文** · [English](README.en.md)　｜　[下载输出成品 ZIP](https://github.com/shenjianb/figma-flow-prd/raw/refs/heads/main/examples/flow-prd-output.zip)
+
+![Flow PRD](docs/flow-prd.svg)
 
 把需求写成可编辑的 Figma 方案，自动生成可点击的原型和离线 HTML。**无需手动安装 Skill 或 Figma 插件。**
 
 首版完成后即可演示。以后让 Agent 修改方案时，[交互原型](docs/prototype.md) 会一起更新，保留原来的演示入口。手动编辑画布后，在下次运行 Skill 时同步。
-
-中文 · [English](README.en.md)　｜　[下载图文版 HTML](https://github.com/shenjianb/figma-flow-prd/raw/refs/heads/main/examples/zh-screens.html) · [纯文字版](https://github.com/shenjianb/figma-flow-prd/raw/refs/heads/main/examples/zh-text.html) · [完整 ZIP](https://github.com/shenjianb/figma-flow-prd/archive/refs/heads/main.zip)
 
 ### 这种文档怎么读
 
@@ -49,11 +49,9 @@ Agent 按 [SKILL.md](SKILL.md) 执行，启动前自动检查环境。首次连�
 
 ### 02　整份方案
 
-左侧是「山径」的 21 个模块，右侧放大了第 20 块。**同一块内的 6 个原型用 Wrap 自动排成 3 列 2 行**，屏内数字对应右侧的 6 条规则。
+用 12 个模块讲清路线收藏、失败重试、移除与撤销。点击全貌图可放大查看。
 
-![左侧为方案全貌，右侧为同一砖块内 6 个原型自动换行的放大图](docs/overview-wrap-zh.png)
-
-[查看完整长图](docs/document-zh.png)
+<p align="center"><a href="docs/document-zh.png"><img src="docs/document-zh.png" width="540" alt="山径 · 路线收藏方案全貌，12 个模块"></a></p>
 
 ### 03　收到 HTML 的人
 

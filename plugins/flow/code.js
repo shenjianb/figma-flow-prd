@@ -109,7 +109,7 @@ function palette(d){
   check(Array.isArray(colors)&&colors.length===3&&colors.every(s=>/^[a-f0-9]{6}$/i.test(s)),'Use three RGB hex colors')
   return colors
 }
-function illustrate(parent,d,r){
+function illustrate(parent,d,r,whole=false){
   const [accent,paper,ink]=palette(d)
   const ui=r.ui||{}, marks=[], lang=d.lang
   const rows=ui.rows||r.items.map(([heading],i)=>[i+1,heading,''])
@@ -147,16 +147,16 @@ function illustrate(parent,d,r){
   }
   if(ui.primary){
     const [n,action]=ui.primary
-    y=Math.max(704,y+22)
+    y=Math.max(whole?644:704,y+22)
     const cta=box(page,'主操作',342,60,accent,24,y);cta.cornerRadius=12
     const t=line('按钮文字',action,18,38,y+18,314,'ffffff',true)
     t.textAlignHorizontal='CENTER'
     cta.resize(342,t.height+36)
     y+=cta.height
     if(n)marks.push([n,195,y])
-    y+=64
+    y+=whole?116:64
   }
-  page.resize(390,Math.max(844,y+16))
+  page.resize(390,Math.max(844,y+(whole&&!ui.primary?132:16)))
   return {screen:page,marks}
 }
 function demo(p,en,view='route'){
@@ -264,16 +264,9 @@ function mark(master,screen,n,x,y,angle=0){
   return a
 }
 // An overview number describes the entire screen, not a single control.
-function overviewMark(master,screen,n,inset=[37,41]){
-  const [right,bottom]=inset
-  const x=screen.width-right-72
-  let y=screen.height-bottom-72
-  const controls=screen.children.filter(c=>c.visible&&/button|secondary|主操作|按钮|操作区/i.test(c.name))
-  for(const c of controls.sort((a,b)=>b.y-a.y)){
-    if(x<c.x+c.width+10 && x+82>c.x && y<c.y+c.height+10 && y+82>c.y)y=c.y-88
-  }
-  check([right,bottom,x,y].every(v=>Number.isFinite(v)&&v>=10),'Check whole-screen badge margins')
-  check(y>=screen.height/2,'No clear space for a lower-right badge')
+function overviewMark(master,screen,n){
+  const size=72,margin=38
+  check(screen.width>=size+margin && screen.height>=size+margin,'Screen too small for wholeRule')
   const a=master.createInstance()
   screen.appendChild(a)
   if(screen.layoutMode!=='NONE')a.layoutPositioning='ABSOLUTE'
@@ -282,9 +275,12 @@ function overviewMark(master,screen,n,inset=[37,41]){
   check(arrow,'Missing AnnotateAim arrow')
   arrow.visible=false
   a.findOne(c=>c.type==='TEXT'&&c.name==='序号').characters=String(n)
-  a.rescale(72/a.width)
-  a.x=x;a.y=y
-  check(Math.abs(a.height-72)<.01,'Use a square AnnotateAim component')
+  a.rescale(size/a.width)
+  check(Math.abs(a.height-size)<.01,'Use a square AnnotateAim component')
+  a.x=screen.width-size-margin
+  a.y=screen.height-size-margin
+  a.constraints={horizontal:'MAX',vertical:'MAX'}
+  a.locked=true
   return a
 }
 async function localExamples(rules,items,details){
@@ -435,7 +431,7 @@ async function generate(d,buildingKit=false){
             let s
             let marks=spec.marks||[]
             if(spec.ui||(!supplied&&spec.illustration)){
-              const generated=illustrate(body,d,spec.ui?{...r,ui:spec.ui}:r)
+              const generated=illustrate(body,d,spec.ui?{...r,ui:spec.ui}:r,spec.wholeRule!==undefined)
               s=generated.screen;marks=generated.marks
             }else if(spec.demo===true)s=demo(body,d.lang==='en',spec.view)
             else{
@@ -449,7 +445,7 @@ async function generate(d,buildingKit=false){
               check(Number.isInteger(n)&&r.items[n-1]&&!marks.length,'Use one wholeRule without detail marks')
               for(const m of [...s.children])if(m.type==='INSTANCE'&&m.name==='AnnotateAim')m.remove()
               if(!pointer&&!master){master=aimMaster(page);master.x=root.x+9800;master.y=root.y}
-              overviewMark(pointer||master,s,n,spec.inset)
+              overviewMark(pointer||master,s,n)
             }
             for(const [n,x,y,angle] of marks){
               check(Number.isInteger(n) && r.items[n-1],'编号无对应规则 / Unmatched aim')

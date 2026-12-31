@@ -1,10 +1,10 @@
-# Flow PRD
+[中文](README.md) · **English**　｜　[Download sample outputs (.zip)](https://github.com/shenjianb/figma-flow-prd/raw/refs/heads/main/examples/flow-prd-output.zip)
+
+![Flow PRD](docs/flow-prd.svg)
 
 Turn a feature outline into an editable Figma spec, a clickable prototype and a single offline HTML file. **No manual Skill or Figma plugin installation.**
 
 The first draft includes a [playable Figma flow](docs/prototype.md). When the agent revises the spec, it updates the flow and keeps the existing entry link. Manual canvas edits sync on the next Skill run.
-
-[中文](README.md) · English　｜　[Download illustrated HTML](https://github.com/shenjianb/figma-flow-prd/raw/refs/heads/main/examples/en-screens.html) · [Text-only HTML](https://github.com/shenjianb/figma-flow-prd/raw/refs/heads/main/examples/en-text.html) · [Full ZIP](https://github.com/shenjianb/figma-flow-prd/archive/refs/heads/main.zip)
 
 ### How to read the spec
 
@@ -49,9 +49,9 @@ Each marker points to the rule with the same number. Without source screens, the
 
 ### 02　The full spec
 
-Follow 21 modules down the Trail spec. Block 4 compares two save states side by side. Block 20 wraps six screens into two rows. Block 21 stacks screens alongside longer rules. Click the image to zoom in.
+The 12 modules follow a saved route from the first tap through retry, removal and undo. Click the overview to zoom in.
 
-<p align="center"><a href="docs/document-en.png"><img src="docs/document-en.png" width="620" alt="Trail overview with text, single screens, side-by-side comparisons, wrapping and vertical layouts"></a></p>
+<p align="center"><a href="docs/document-en.png"><img src="docs/document-en.png" width="540" alt="Trail · Full spec, 12 modules"></a></p>
 
 ### 03　The reader’s view
 

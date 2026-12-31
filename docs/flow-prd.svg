@@ -7,7 +7,111 @@
     <path d="M195 28H218L230 76 244 28H264L278 76 290 28H312L289 104H267L254 59 240 104H218Z"/>
     <path d="M342 48H365C392 48 392 84 365 84H352V104H342ZM352 57V75H365C378 75 378 57 365 57ZM395 48H419C444 48 446 77 428 82L443 104H431L417 84H405V104H395ZM405 57V75H418C432 75 432 57 418 57ZM454 48H474C512 48 512 104 474 104H454ZM464 57V95H474C498 95 498 57 474 57Z"/>
   </g>
-  <g transform="translate(641 36)">
+  <style>
+    /* Original SVG geometry is the still image. Move the digits without scaling them. */
+    @media (prefers-reduced-motion: no-preference) {
+      .tiles rect, .tiles path { animation: 10s cubic-bezier(.4,0,.2,1) infinite }
+      .tiles rect:nth-of-type(1) { animation-name: tile1 }
+      @keyframes tile1 {
+        0%, 7%, 96%, 100% { x:0px; y:0px; width:197px; height:192px }
+        16%, 23%, 32% { x:0px; y:0px; width:230px; height:88px }
+        39%, 45%, 52% { x:0px; y:0px; width:230px; height:109px }
+        61%, 67% { x:0px; y:0px; width:282px; height:72px }
+        74%, 80%, 87% { x:0px; y:0px; width:197px; height:72px }
+      }
+      .tiles path:nth-of-type(1) { animation-name: digit1 }
+      @keyframes digit1 {
+        0%, 7%, 96%, 100% { transform:translate(0px,0px) }
+        16%, 23%, 32% { transform:translate(16.5px,-52px) }
+        39%, 45%, 52% { transform:translate(16.5px,-41.5px) }
+        61%, 67% { transform:translate(42.5px,-60px) }
+        74%, 80%, 87% { transform:translate(0px,-60px) }
+      }
+      .tiles rect:nth-of-type(2) { animation-name: tile2 }
+      @keyframes tile2 {
+        0%, 7%, 96%, 100% { x:205px; y:0px; width:157px; height:72px }
+        16%, 23%, 32% { x:238px; y:0px; width:136px; height:88px }
+        39% { x:238px; y:0px; width:136px; height:52px }
+        45%, 52% { x:238px; y:0px; width:257px; height:52px }
+        61%, 67% { x:290px; y:0px; width:205px; height:74px }
+        74%, 80%, 87% { x:205px; y:0px; width:157px; height:72px }
+      }
+      .tiles path:nth-of-type(2) { animation-name: digit2 }
+      @keyframes digit2 {
+        0%, 7%, 96%, 100% { transform:translate(0px,0px) }
+        16%, 23%, 32% { transform:translate(22.5px,8px) }
+        39% { transform:translate(22.5px,-10px) }
+        45%, 52% { transform:translate(83px,-10px) }
+        61%, 67% { transform:translate(109px,1px) }
+        74%, 80%, 87% { transform:translate(0px,0px) }
+      }
+      .tiles rect:nth-of-type(3) { animation-name: tile3 }
+      @keyframes tile3 {
+        0%, 7%, 96%, 100% { x:370px; y:0px; width:125px; height:124px }
+        16%, 23%, 32% { x:382px; y:0px; width:113px; height:88px }
+        39% { x:382px; y:60px; width:113px; height:54px }
+        45%, 52% { x:238px; y:60px; width:257px; height:54px }
+        61%, 67% { x:290px; y:82px; width:205px; height:50px }
+        74% { x:370px; y:80px; width:125px; height:54px }
+        80% { x:370px; y:0px; width:125px; height:72px }
+        87% { x:370px; y:0px; width:125px; height:124px }
+      }
+      .tiles path:nth-of-type(3) { animation-name: digit3 }
+      @keyframes digit3 {
+        0%, 7%, 96%, 100% { transform:translate(0px,0px) }
+        16%, 23%, 32% { transform:translate(6px,-18px) }
+        39% { transform:translate(6px,25px) }
+        45%, 52% { transform:translate(-66px,25px) }
+        61%, 67% { transform:translate(-40px,45px) }
+        74% { transform:translate(0px,45px) }
+        80% { transform:translate(0px,-26px) }
+        87% { transform:translate(0px,0px) }
+      }
+      .tiles rect:nth-of-type(4) { animation-name: tile4 }
+      @keyframes tile4 {
+        0%, 7%, 96%, 100% { x:205px; y:80px; width:157px; height:112px }
+        16% { x:238px; y:96px; width:136px; height:96px }
+        23%, 32% { x:0px; y:96px; width:230px; height:96px }
+        39%, 45%, 52% { x:0px; y:117px; width:230px; height:75px }
+        61%, 67% { x:0px; y:80px; width:282px; height:112px }
+        74%, 80% { x:0px; y:80px; width:197px; height:112px }
+        87% { x:205px; y:80px; width:157px; height:112px }
+      }
+      .tiles path:nth-of-type(4) { animation-name: digit4 }
+      @keyframes digit4 {
+        0%, 7%, 96%, 100% { transform:translate(0px,0px) }
+        16% { transform:translate(22.5px,8px) }
+        23%, 32% { transform:translate(-168.5px,8px) }
+        39%, 45%, 52% { transform:translate(-168.5px,18.5px) }
+        61%, 67% { transform:translate(-142.5px,0px) }
+        74%, 80% { transform:translate(-185px,0px) }
+        87% { transform:translate(0px,0px) }
+      }
+      .tiles rect:nth-of-type(5) { animation-name: tile5 }
+      @keyframes tile5 {
+        0%, 7%, 96%, 100% { x:370px; y:132px; width:125px; height:60px }
+        16% { x:382px; y:96px; width:113px; height:96px }
+        23%, 32% { x:238px; y:96px; width:257px; height:96px }
+        39%, 45%, 52% { x:238px; y:122px; width:257px; height:70px }
+        61%, 67% { x:290px; y:140px; width:205px; height:52px }
+        74% { x:205px; y:142px; width:290px; height:50px }
+        80% { x:205px; y:80px; width:290px; height:112px }
+        87% { x:370px; y:132px; width:125px; height:60px }
+      }
+      .tiles path:nth-of-type(5) { animation-name: digit5 }
+      @keyframes digit5 {
+        0%, 7%, 96%, 100% { transform:translate(0px,0px) }
+        16% { transform:translate(6px,-18px) }
+        23%, 32% { transform:translate(-66px,-18px) }
+        39%, 45%, 52% { transform:translate(-66px,-5px) }
+        61%, 67% { transform:translate(-40px,4px) }
+        74% { transform:translate(-82.5px,5px) }
+        80% { transform:translate(-82.5px,-26px) }
+        87% { transform:translate(0px,0px) }
+      }
+    }
+  </style>
+  <g class="tiles" transform="translate(641 36)">
     <rect width="197" height="192" rx="10" fill="#4d95df"/>
     <rect x="205" width="157" height="72" rx="10" fill="#ef862c"/>
     <rect x="370" width="125" height="124" rx="10" fill="#36c883"/>

@@ -12,7 +12,7 @@ other.svg=other.svg.replaceAll('Noto Sans SC','Inter')
 const converted=await publish(other,'artifacts/fallback.html')
 assert.equal(converted.fontFallbacks[0].from,'Inter')
 assert.equal(converted.fontFallbacks[0].to,'Noto Sans SC')
-assert.equal(converted.checkedLinks,4)
+assert.equal(converted.checkedLinks,14)
 assert(other.fonts.every(f=>f.family==='Inter'))
 for(const name of ['en-screens','zh-screens','zh-text','en-text']){
   const doc=JSON.parse(await read('tests/snapshots/'+name+'.json'))
@@ -31,13 +31,23 @@ for(const name of ['en-screens','zh-screens','zh-text','en-text']){
     },
     publish:async snapshot=>{
       assert.deepEqual(snapshot,{...doc,lang:data.lang})
-      return publish(snapshot,'examples/'+name+'.html','docs/'+name+'.png')
+      return publish(snapshot,'examples/'+name+'.html','docs/'+name+'.png',
+        name.endsWith('screens')?'docs/document-'+data.lang+'.png':undefined)
     }
   })
-  assert.equal(result.modules,4)
-  assert.equal(result.links,4)
-  assert.equal(result.checkedLinks,4)
-  assert.equal(result.images,name.endsWith('text')?0:1)
+  assert.equal(result.modules,21)
+  assert.equal(result.links,14)
+  assert.equal(result.checkedLinks,14)
+  assert.equal(result.images,name.endsWith('text')?0:9)
+  assert(doc.height>doc.width*.7)
+  const modules=doc.navigation.filter(n=>n.level===1)
+  for(const [i,r] of data.rules.entries()){
+    const m=modules[i],b=m.moduleBounds
+    assert.equal(m.title,r.title)
+    assert.equal(Number(m.number),i+1)
+    const count=doc.candidates.filter(({bounds:p})=>p.x>=b.x&&p.y>=b.y&&p.x<b.x+b.width&&p.y<b.y+b.height).length
+    assert.equal(count,name.endsWith('text')?0:i%2)
+  }
   const html=await read('examples/'+name+'.html')
   assert(html.includes(data.lang==='en'?'Search document':'搜索文档'))
   console.log(name,result.bytes,'bytes, internal links checked:',result.checkedLinks)

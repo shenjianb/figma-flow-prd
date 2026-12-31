@@ -159,21 +159,78 @@ function illustrate(parent,d,r){
   page.resize(390,Math.max(844,y+16))
   return {screen:page,marks}
 }
-function demo(p,en){
+function demo(p,en,view='route'){
   const s=box(p,'原型',390,844,'111a21');s.cornerRadius=32
-  const sky=box(s,'Sky',350,284,'275657',20,20);sky.cornerRadius=20;sky.clipsContent=true
-  box(sky,'Sun',80,80,'fdd68d',222,36,'Ellipse')
-  for(const [x,y,c] of [[68,136,'54877a'],[-85,186,'17433f'],[165,222,'102f31']]){
-    const hill=box(sky,'Hill',340,250,c,x,y,'Ellipse');hill.rotation=14
+  const tr=(a,b)=>en?b:a, mint='a3f6d4', muted='c8d6e0', gold='fdd68d'
+  const title=tr('杉林山脊','Cedar Ridge'), library=tr('路线库','Library')
+  function landscape(x,y,w,h){
+    const sky=box(s,'Sky',w,h,'275657',x,y);sky.cornerRadius=20;sky.clipsContent=true
+    box(sky,'Sun',80,80,gold,w-128,36,'Ellipse')
+    for(const [l,t,c] of [[68,136,'54877a'],[-85,186,'17433f'],[165,222,'102f31']]){
+      const hill=box(sky,'Hill',340,250,c,l,t+h-284,'Ellipse');hill.rotation=14
+    }
   }
-  function line(text,x,y,size,c){const t=label(s,'UI',text,size,true,c);t.x=x;t.y=y}
-  line('TRAIL   /   07',28,328,16,'99e9c5')
-  line(en?'Cedar Ridge':'杉林山脊',28,375,36)
+  function line(text,x,y,size,c,name='UI'){
+    const t=label(s,name,text,size,true,c)
+    t.x=x===null?(390-t.width)/2:x;t.y=y
+  }
+  function button(text,y=694,bg=mint,fg='10332c',name='Button'){
+    box(s,name,334,72,bg,28,y).cornerRadius=24
+    line(text,null,y+19,23,fg,name==='Button'?'Save':'Alternative')
+  }
+  if(view==='library'||view==='offline'||view==='empty'){
+    const offline=view==='offline'
+    line('TRAIL   /   '+tr('我的路线','MY TRAILS'),28,42,15,mint)
+    line(library,28,73,32)
+    if(view==='empty'){
+      landscape(42,169,306,216)
+      line(tr('还没有收藏','No saved routes'),null,427,26)
+      line(tr('收藏后可在这里找到路线','Save a trail to see it here.'),null,531,17,muted)
+      button(tr('探索路线','Explore trails'))
+    }else{
+      line(offline?tr('离线浏览','Offline'):tr('1 条收藏','1 saved route'),28,126,17,offline?gold:mint)
+      if(offline)line(tr('更新于 09:42','As of 09:42'),247,126,16,muted)
+      box(s,'Card',334,306,'20313b',28,198).cornerRadius=24
+      landscape(40,210,310,184)
+      line(title,52,410,24)
+      line(tr('8.6 km    ·    2 小时 15 分钟','8.6 km    ·    2 h 15 min'),52,451,17,muted)
+      if(offline)button(tr('重新加载','Reload'))
+    }
+    return s
+  }
+  if(view==='confirm'||view==='removed'){
+    const dialog=view==='confirm'
+    line(library,28,60,32)
+    if(dialog){
+      box(s,'Dialog',358,438,'20313b',16,218).cornerRadius=24
+      line(tr('移除这条收藏？','Remove saved route?'),null,259,26)
+      line(title,null,332,22,gold)
+      button(tr('确认移除','Confirm removal'),423,'ffb9aa','4a1d16')
+      button(tr('取消','Cancel'),505,'31454e','ffffff','Secondary')
+    }else{
+      landscape(28,151,334,226)
+      line(tr('已移除收藏','Removed from library'),null,411,26)
+      line(title,null,466,21,muted)
+      button(tr('撤销','Undo'),562,'20313b',mint,'Secondary')
+      button(tr('完成','Done'))
+    }
+    return s
+  }
+  landscape(20,20,350,284)
+  line(view==='saved'?tr('已收藏','SAVED'):'TRAIL   /   07',28,328,16,'99e9c5')
+  if(view==='saved'){
+    box(s,'Back',110,48,'20313b',252,315).cornerRadius=16
+    line(library,279,327,17,mint)
+  }
+  line(title,28,375,36)
   line('8.6 km',28,450,42)
   line(en?'2 h 15 min   ·   Moderate':'2 小时 15 分钟   ·   中等',28,527,20,'c8d6e0')
-  box(s,'Button',334,72,'a3f6d4',28,694).cornerRadius=24
-  const t=label(s,'Save',en?'Save route':'收藏路线',23,true,'10332c')
-  t.x=(390-t.width)/2;t.y=713
+  if(view==='pending')button(tr('正在保存','Saving…'),694,'31454e',muted)
+  else if(view==='failed'){
+    line(tr('未能保存','Couldn’t save'),28,614,19,gold)
+    button(tr('重试','Retry'))
+  }else if(view==='saved')button(tr('移除收藏','Remove from library'),694,'31454e','ffb9aa')
+  else button(tr('收藏路线','Save route'))
   return s
 }
 function aimMaster(parent){
@@ -304,7 +361,7 @@ async function generate(d,buildingKit=false){
             if(!supplied&&spec.illustration){
               const generated=illustrate(body,d,r)
               s=generated.screen;marks=generated.marks
-            }else if(spec.demo===true)s=demo(body,d.lang==='en')
+            }else if(spec.demo===true)s=demo(body,d.lang==='en',spec.view)
             else{
               const src=await figma.getNodeByIdAsync(spec.id)
               check(src && src.type==='FRAME' && src.parent.type!=='INSTANCE','需要同文件可复制 Frame / Check Frame '+spec.id)

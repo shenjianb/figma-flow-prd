@@ -1,19 +1,30 @@
 {
   "name": "Trail / 1.0",
   "lang": "en",
-  "log": "Saved routes",
-  "path": "Explore → Save → Library",
+  "log": "1.0   Saved routes\n\nAdded the library and offline view.\nRetry failed saves, remove routes and undo removal.",
+  "path": "Details → Save → Library → Remove → Undo",
+  "pathTargets": [
+    2,
+    4,
+    8,
+    14,
+    16
+  ],
   "rules": [
     {
-      "title": "Storage",
+      "title": "Saving routes",
       "items": [
         [
-          "Owner",
+          "Who can see it",
           "Only you can see your saved routes."
         ],
         [
           "Duplicates",
-          "Save each route once per account."
+          "Each account can save a route only once."
+        ],
+        [
+          "Account changes",
+          "Clear the list before loading the next account’s library."
         ]
       ]
     },
@@ -22,11 +33,246 @@
       "items": [
         [
           "Distance",
-          "Show the length of the selected route."
+          "Show the full length of this route."
         ],
         [
           "Save",
-          "Add to Library. Keep the button active if saving fails."
+          "Save adds the route to the library. If it fails, keep the route unsaved and allow a retry."
+        ]
+      ]
+    },
+    {
+      "title": "Save requests",
+      "items": [
+        [
+          "Route identity",
+          "Match the account and route ID. Different routes can share a name."
+        ],
+        [
+          "Repeated taps",
+          "Ignore taps while the first request is pending."
+        ]
+      ]
+    },
+    {
+      "title": "Saving",
+      "items": [
+        [
+          "Route context",
+          "Keep the name and distance visible while saving."
+        ],
+        [
+          "Button state",
+          "Show “Saving…” and disable the button until the request completes."
+        ]
+      ]
+    },
+    {
+      "title": "Save result",
+      "items": [
+        [
+          "Success",
+          "Add the entry, update the count and open the library with the new route first."
+        ],
+        [
+          "Already saved",
+          "Keep the original save time and open the library."
+        ],
+        [
+          "Failure",
+          "Keep the count unchanged and retain the route ID for retry."
+        ]
+      ]
+    },
+    {
+      "title": "Save failed",
+      "items": [
+        [
+          "Feedback",
+          "Show “Couldn’t save” below the route. Keep distance and difficulty visible."
+        ],
+        [
+          "Retry",
+          "Retry submits the same route again. Open the library on success."
+        ]
+      ]
+    },
+    {
+      "title": "Library order",
+      "items": [
+        [
+          "Default order",
+          "Sort by most recently saved. Break ties by ascending route ID."
+        ],
+        [
+          "Refresh",
+          "Keep the visible route in place after refresh. If removed, show the next one."
+        ]
+      ]
+    },
+    {
+      "title": "My library",
+      "items": [
+        [
+          "Count",
+          "Show the account’s saved route count below the title."
+        ],
+        [
+          "Route card",
+          "Show the thumbnail, name, distance and estimated time. Tap the card to inspect the route."
+        ]
+      ]
+    },
+    {
+      "title": "Route data",
+      "items": [
+        [
+          "Source",
+          "Use the route’s current name, distance and difficulty. Saving never edits the route."
+        ],
+        [
+          "Return position",
+          "Remember the scroll position before opening details. Restore it on return."
+        ]
+      ]
+    },
+    {
+      "title": "Saved route",
+      "items": [
+        [
+          "Status",
+          "Show “Saved”. Library in the top right returns to the list."
+        ],
+        [
+          "Remove",
+          "Remove opens a confirmation dialog. Keep the entry until confirmed."
+        ]
+      ]
+    },
+    {
+      "title": "Offline access",
+      "items": [
+        [
+          "Cached data",
+          "Show only the last successful list for this account. Never mix account caches."
+        ],
+        [
+          "Read only",
+          "Saving and removing are unavailable offline."
+        ],
+        [
+          "Reconnect",
+          "Fetch the latest library and replace the cached list."
+        ]
+      ]
+    },
+    {
+      "title": "Offline library",
+      "items": [
+        [
+          "Offline notice",
+          "Show “Offline” and the last update time. Cached cards are read only."
+        ],
+        [
+          "Reload",
+          "Reload restores the live list. Keep the cached view if still offline."
+        ]
+      ]
+    },
+    {
+      "title": "Removal scope",
+      "items": [
+        [
+          "Saved entry only",
+          "Remove only this account’s saved entry. Retain the original route and activity history."
+        ],
+        [
+          "Result",
+          "Update the count on success. On failure, keep the entry and allow another attempt."
+        ]
+      ]
+    },
+    {
+      "title": "Confirm removal",
+      "items": [
+        [
+          "Route name",
+          "Show the route name so the user can verify the selection."
+        ],
+        [
+          "Decision",
+          "Confirm removes the entry. Cancel returns to saved route details."
+        ]
+      ]
+    },
+    {
+      "title": "Undo rules",
+      "items": [
+        [
+          "Original position",
+          "Restore the original save time, ordering and count on undo."
+        ],
+        [
+          "When undo expires",
+          "Undo expires on leaving the receipt. Saving again creates a new entry."
+        ]
+      ]
+    },
+    {
+      "title": "Removal receipt",
+      "items": [
+        [
+          "Undo",
+          "Show the removed route. Undo restores the entry and returns to the library."
+        ],
+        [
+          "Done",
+          "Done shows the remaining routes. Removing the last one opens the empty library."
+        ]
+      ]
+    },
+    {
+      "title": "Empty states",
+      "items": [
+        [
+          "First visit",
+          "Show the empty library only after a successful load with zero routes."
+        ],
+        [
+          "Network errors",
+          "If loading fails without a cache, offer a retry. Do not show an empty library."
+        ]
+      ]
+    },
+    {
+      "title": "Empty library",
+      "items": [
+        [
+          "Message",
+          "Keep the library title and show “No saved routes” in place of cards."
+        ],
+        [
+          "Explore",
+          "Explore opens a suggested route. The user can save it again."
+        ]
+      ]
+    }
+  ],
+  "art": [
+    {
+      "title": "Route controls",
+      "items": [
+        [
+          "Route detail and save button",
+          2
+        ],
+        [
+          "Disabled save state",
+          4
+        ],
+        [
+          "Failure notice and retry",
+          6
         ]
       ]
     },
@@ -34,26 +280,36 @@
       "title": "Library",
       "items": [
         [
-          "Remove",
-          "Remove the route from Library. Keep the route itself."
+          "Route thumbnail and card",
+          8
+        ],
+        [
+          "Saved status",
+          10
+        ],
+        [
+          "Offline notice and timestamp",
+          12
         ]
       ]
-    }
-  ],
-  "art": [
+    },
     {
-      "title": "Controls",
+      "title": "Removal and undo",
       "items": [
         [
-          "Save button",
-          2
+          "Confirmation dialog",
+          14
+        ],
+        [
+          "Undo action",
+          16
+        ],
+        [
+          "Empty state and exploration",
+          18
         ]
       ]
     }
   ],
-  "pathTargets": [
-    2,
-    2,
-    3
-  ]
+  "textOnly": true
 }

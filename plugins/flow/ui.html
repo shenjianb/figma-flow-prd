@@ -20,20 +20,1244 @@ textarea{height:140px;font:12px/1.5 monospace;resize:vertical;margin:10px 0}
 <div id="msg" role="status"></div>
 <script>
 const el=id=>document.getElementById(id)
+const samples=[
+ {
+  "name": "山径 / 1.0",
+  "lang": "zh",
+  "log": "1.0   路线收藏\n\n新增路线库与离线浏览。\n支持保存失败后重试、移除收藏及撤销。",
+  "path": "路线详情 → 收藏 → 路线库 → 移除 → 撤销",
+  "pathTargets": [
+   2,
+   4,
+   8,
+   14,
+   16
+  ],
+  "rules": [
+   {
+    "title": "收藏规则",
+    "items": [
+     [
+      "可见范围",
+      "收藏的路线仅本人可见。"
+     ],
+     [
+      "重复收藏",
+      "同一账号下，同一条路线只保留一份收藏。"
+     ],
+     [
+      "账号切换",
+      "切换账号后清空当前列表，再读取新账号的路线库。"
+     ]
+    ]
+   },
+   {
+    "title": "路线详情",
+    "items": [
+     [
+      "距离",
+      "展示当前路线的全程距离。"
+     ],
+     [
+      "收藏",
+      "点「收藏路线」加入路线库。失败时保留原状态，允许重试。"
+     ]
+    ],
+    "screens": [
+     {
+      "demo": true,
+      "view": "route",
+      "marks": [
+       [
+        1,
+        190,
+        476,
+        90
+       ],
+       [
+        2,
+        196,
+        766
+       ]
+      ]
+     }
+    ]
+   },
+   {
+    "title": "提交与去重",
+    "items": [
+     [
+      "识别同一路线",
+      "按账号和路线 ID 判断是否已收藏，同名路线可以分别保存。"
+     ],
+     [
+      "连续点击",
+      "首个请求返回前，后续点击不再提交。"
+     ]
+    ]
+   },
+   {
+    "title": "正在保存",
+    "items": [
+     [
+      "路线信息",
+      "保留路线名称和距离，用户可以核对正在收藏的路线。"
+     ],
+     [
+      "按钮状态",
+      "按钮显示「正在保存」，暂停响应点击，收到结果后更新状态。"
+     ]
+    ],
+    "screens": [
+     {
+      "demo": true,
+      "view": "pending",
+      "marks": [
+       [
+        1,
+        190,
+        476,
+        90
+       ],
+       [
+        2,
+        196,
+        766
+       ]
+      ]
+     }
+    ]
+   },
+   {
+    "title": "保存结果",
+    "items": [
+     [
+      "保存成功",
+      "新增收藏记录，更新路线库数量。打开路线库，新收藏排在最前。"
+     ],
+     [
+      "已在库中",
+      "沿用原记录和收藏时间，直接打开路线库。"
+     ],
+     [
+      "写入失败",
+      "不增加收藏数量，保留本次操作的路线 ID。"
+     ]
+    ]
+   },
+   {
+    "title": "收藏失败",
+    "items": [
+     [
+      "失败提示",
+      "在当前路线下提示「未能保存」，保留距离和难度信息。"
+     ],
+     [
+      "重试",
+      "点「重试」重新提交同一路线，成功后进入路线库。"
+     ]
+    ],
+    "screens": [
+     {
+      "demo": true,
+      "view": "failed",
+      "marks": [
+       [
+        1,
+        164,
+        628,
+        90
+       ],
+       [
+        2,
+        196,
+        766
+       ]
+      ]
+     }
+    ]
+   },
+   {
+    "title": "路线库排序",
+    "items": [
+     [
+      "默认顺序",
+      "按收藏时间从新到旧排列，时间相同按路线 ID 升序排列。"
+     ],
+     [
+      "刷新",
+      "刷新时保留当前可见路线的位置。该路线已移除时显示下一条。"
+     ]
+    ]
+   },
+   {
+    "title": "我的路线库",
+    "items": [
+     [
+      "收藏数量",
+      "标题下展示当前账号的收藏总数。"
+     ],
+     [
+      "路线卡片",
+      "显示缩略图、路线名、距离和预计用时。点击卡片查看已收藏详情。"
+     ]
+    ],
+    "screens": [
+     {
+      "demo": true,
+      "view": "library",
+      "marks": [
+       [
+        1,
+        156,
+        136,
+        90
+       ],
+       [
+        2,
+        195,
+        504
+       ]
+      ]
+     }
+    ]
+   },
+   {
+    "title": "详情与来源",
+    "items": [
+     [
+      "路线资料",
+      "名称、距离和难度沿用路线资料，修改收藏不改动路线本身。"
+     ],
+     [
+      "返回位置",
+      "记录进入详情前的列表位置，返回时恢复。"
+     ]
+    ]
+   },
+   {
+    "title": "已收藏详情",
+    "items": [
+     [
+      "收藏状态",
+      "显示「已收藏」。点击右上角「路线库」返回列表。"
+     ],
+     [
+      "移除入口",
+      "点「移除收藏」打开确认窗口，确认前保留原记录。"
+     ]
+    ],
+    "screens": [
+     {
+      "demo": true,
+      "view": "saved",
+      "marks": [
+       [
+        1,
+        164,
+        339,
+        90
+       ],
+       [
+        2,
+        196,
+        766
+       ]
+      ]
+     }
+    ]
+   },
+   {
+    "title": "离线读取",
+    "items": [
+     [
+      "可读范围",
+      "仅展示当前账号上次成功加载的路线，不混用其他账号的缓存。"
+     ],
+     [
+      "操作限制",
+      "离线时不接受收藏或移除请求。"
+     ],
+     [
+      "恢复连接",
+      "重新拉取路线库，以最新列表替换本地副本。"
+     ]
+    ]
+   },
+   {
+    "title": "离线路线库",
+    "items": [
+     [
+      "离线提示",
+      "标明「离线浏览」和上次更新时间，缓存卡片仅供查看。"
+     ],
+     [
+      "重新加载",
+      "点「重新加载」恢复在线列表。仍离线时保留缓存和提示。"
+     ]
+    ],
+    "screens": [
+     {
+      "demo": true,
+      "view": "offline",
+      "marks": [
+       [
+        1,
+        179,
+        136,
+        90
+       ],
+       [
+        2,
+        196,
+        766
+       ]
+      ]
+     }
+    ]
+   },
+   {
+    "title": "移除范围",
+    "items": [
+     [
+      "只移除收藏",
+      "只删除本人收藏关系，保留路线资料和已有运动记录。"
+     ],
+     [
+      "确认结果",
+      "成功后更新总数。失败时保留收藏，允许再次确认。"
+     ]
+    ]
+   },
+   {
+    "title": "移除确认",
+    "items": [
+     [
+      "确认对象",
+      "弹窗显示当前路线名，防止误删相邻条目。"
+     ],
+     [
+      "确认或取消",
+      "点「确认移除」提交。点「取消」回到已收藏详情。"
+     ]
+    ],
+    "screens": [
+     {
+      "demo": true,
+      "view": "confirm",
+      "marks": [
+       [
+        1,
+        195,
+        381
+       ],
+       [
+        2,
+        195,
+        577
+       ]
+      ]
+     }
+    ]
+   },
+   {
+    "title": "撤销规则",
+    "items": [
+     [
+      "恢复位置",
+      "撤销成功后沿用原收藏时间，恢复原有排序和数量。"
+     ],
+     [
+      "结束条件",
+      "离开反馈页后结束本次撤销。之后重新收藏按新记录处理。"
+     ]
+    ]
+   },
+   {
+    "title": "移除反馈",
+    "items": [
+     [
+      "撤销",
+      "提示已移除的路线名。点「撤销」恢复收藏并返回路线库。"
+     ],
+     [
+      "完成",
+      "点「完成」查看剩余路线。移除最后一条后进入空列表。"
+     ]
+    ],
+    "screens": [
+     {
+      "demo": true,
+      "view": "removed",
+      "marks": [
+       [
+        1,
+        195,
+        634
+       ],
+       [
+        2,
+        196,
+        766
+       ]
+      ]
+     }
+    ]
+   },
+   {
+    "title": "空列表判断",
+    "items": [
+     [
+      "首次使用",
+      "首次加载成功且收藏数为零，显示空列表。"
+     ],
+     [
+      "网络异常",
+      "加载失败且没有缓存时显示重试提示，避免误报「暂无收藏」。"
+     ]
+    ]
+   },
+   {
+    "title": "空路线库",
+    "items": [
+     [
+      "空状态",
+      "用「还没有收藏」替代路线卡片，保留路线库标题。"
+     ],
+     [
+      "继续探索",
+      "点「探索路线」打开推荐路线详情，可重新收藏。"
+     ]
+    ],
+    "screens": [
+     {
+      "demo": true,
+      "view": "empty",
+      "marks": [
+       [
+        1,
+        195,
+        471
+       ],
+       [
+        2,
+        196,
+        766
+       ]
+      ]
+     }
+    ]
+   }
+  ],
+  "art": [
+   {
+    "title": "路线与收藏",
+    "items": [
+     [
+      "路线详情与主按钮",
+      2
+     ],
+     [
+      "保存中的禁用按钮",
+      4
+     ],
+     [
+      "失败提示与重试",
+      6
+     ]
+    ]
+   },
+   {
+    "title": "路线库",
+    "items": [
+     [
+      "路线缩略图与卡片",
+      8
+     ],
+     [
+      "已收藏标签",
+      10
+     ],
+     [
+      "离线标识与时间",
+      12
+     ]
+    ]
+   },
+   {
+    "title": "移除与恢复",
+    "items": [
+     [
+      "移除确认弹窗",
+      14
+     ],
+     [
+      "撤销入口",
+      16
+     ],
+     [
+      "空列表与探索入口",
+      18
+     ]
+    ]
+   }
+  ],
+  "prototype": {
+   "start": "route",
+   "additionalStarts": [
+    "failed",
+    "offline"
+   ],
+   "states": [
+    {
+     "key": "route",
+     "rule": 2,
+     "name": "路线详情",
+     "links": [
+      {
+       "key": "save",
+       "layer": "Button",
+       "to": "pending"
+      }
+     ]
+    },
+    {
+     "key": "pending",
+     "rule": 4,
+     "name": "正在保存",
+     "links": [
+      {
+       "key": "complete",
+       "after": 0.8,
+       "to": "library"
+      }
+     ]
+    },
+    {
+     "key": "failed",
+     "rule": 6,
+     "name": "收藏失败",
+     "links": [
+      {
+       "key": "submit",
+       "layer": "Button",
+       "to": "pending"
+      }
+     ]
+    },
+    {
+     "key": "library",
+     "rule": 8,
+     "name": "我的路线库",
+     "links": [
+      {
+       "key": "submit",
+       "layer": "Card",
+       "to": "saved"
+      }
+     ]
+    },
+    {
+     "key": "saved",
+     "rule": 10,
+     "name": "已收藏详情",
+     "links": [
+      {
+       "key": "back",
+       "layer": "Back",
+       "to": "library"
+      },
+      {
+       "key": "remove",
+       "layer": "Button",
+       "to": "confirm"
+      }
+     ]
+    },
+    {
+     "key": "offline",
+     "rule": 12,
+     "name": "离线路线库",
+     "links": [
+      {
+       "key": "reload",
+       "layer": "Button",
+       "to": "library"
+      }
+     ]
+    },
+    {
+     "key": "confirm",
+     "rule": 14,
+     "name": "移除确认",
+     "links": [
+      {
+       "key": "confirm",
+       "layer": "Button",
+       "to": "removed"
+      },
+      {
+       "key": "cancel",
+       "layer": "Secondary",
+       "to": "saved"
+      }
+     ]
+    },
+    {
+     "key": "removed",
+     "rule": 16,
+     "name": "移除反馈",
+     "links": [
+      {
+       "key": "undo",
+       "layer": "Secondary",
+       "to": "library"
+      },
+      {
+       "key": "done",
+       "layer": "Button",
+       "to": "empty"
+      }
+     ]
+    },
+    {
+     "key": "empty",
+     "rule": 18,
+     "name": "空路线库",
+     "links": [
+      {
+       "key": "explore",
+       "layer": "Button",
+       "to": "route"
+      }
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "name": "Trail / 1.0",
+  "lang": "en",
+  "log": "1.0   Saved routes\n\nAdded the library and offline view.\nRetry failed saves, remove routes and undo removal.",
+  "path": "Details → Save → Library → Remove → Undo",
+  "pathTargets": [
+   2,
+   4,
+   8,
+   14,
+   16
+  ],
+  "rules": [
+   {
+    "title": "Saving routes",
+    "items": [
+     [
+      "Who can see it",
+      "Only you can see your saved routes."
+     ],
+     [
+      "Duplicates",
+      "Each account can save a route only once."
+     ],
+     [
+      "Account changes",
+      "Clear the list before loading the next account’s library."
+     ]
+    ]
+   },
+   {
+    "title": "Route details",
+    "items": [
+     [
+      "Distance",
+      "Show the full length of this route."
+     ],
+     [
+      "Save",
+      "Save adds the route to the library. If it fails, keep the route unsaved and allow a retry."
+     ]
+    ],
+    "screens": [
+     {
+      "demo": true,
+      "view": "route",
+      "marks": [
+       [
+        1,
+        190,
+        476,
+        90
+       ],
+       [
+        2,
+        196,
+        766
+       ]
+      ]
+     }
+    ]
+   },
+   {
+    "title": "Save requests",
+    "items": [
+     [
+      "Route identity",
+      "Match the account and route ID. Different routes can share a name."
+     ],
+     [
+      "Repeated taps",
+      "Ignore taps while the first request is pending."
+     ]
+    ]
+   },
+   {
+    "title": "Saving",
+    "items": [
+     [
+      "Route context",
+      "Keep the name and distance visible while saving."
+     ],
+     [
+      "Button state",
+      "Show “Saving…” and disable the button until the request completes."
+     ]
+    ],
+    "screens": [
+     {
+      "demo": true,
+      "view": "pending",
+      "marks": [
+       [
+        1,
+        190,
+        476,
+        90
+       ],
+       [
+        2,
+        196,
+        766
+       ]
+      ]
+     }
+    ]
+   },
+   {
+    "title": "Save result",
+    "items": [
+     [
+      "Success",
+      "Add the entry, update the count and open the library with the new route first."
+     ],
+     [
+      "Already saved",
+      "Keep the original save time and open the library."
+     ],
+     [
+      "Failure",
+      "Keep the count unchanged and retain the route ID for retry."
+     ]
+    ]
+   },
+   {
+    "title": "Save failed",
+    "items": [
+     [
+      "Feedback",
+      "Show “Couldn’t save” below the route. Keep distance and difficulty visible."
+     ],
+     [
+      "Retry",
+      "Retry submits the same route again. Open the library on success."
+     ]
+    ],
+    "screens": [
+     {
+      "demo": true,
+      "view": "failed",
+      "marks": [
+       [
+        1,
+        164,
+        628,
+        90
+       ],
+       [
+        2,
+        196,
+        766
+       ]
+      ]
+     }
+    ]
+   },
+   {
+    "title": "Library order",
+    "items": [
+     [
+      "Default order",
+      "Sort by most recently saved. Break ties by ascending route ID."
+     ],
+     [
+      "Refresh",
+      "Keep the visible route in place after refresh. If removed, show the next one."
+     ]
+    ]
+   },
+   {
+    "title": "My library",
+    "items": [
+     [
+      "Count",
+      "Show the account’s saved route count below the title."
+     ],
+     [
+      "Route card",
+      "Show the thumbnail, name, distance and estimated time. Tap the card to inspect the route."
+     ]
+    ],
+    "screens": [
+     {
+      "demo": true,
+      "view": "library",
+      "marks": [
+       [
+        1,
+        156,
+        136,
+        90
+       ],
+       [
+        2,
+        195,
+        504
+       ]
+      ]
+     }
+    ]
+   },
+   {
+    "title": "Route data",
+    "items": [
+     [
+      "Source",
+      "Use the route’s current name, distance and difficulty. Saving never edits the route."
+     ],
+     [
+      "Return position",
+      "Remember the scroll position before opening details. Restore it on return."
+     ]
+    ]
+   },
+   {
+    "title": "Saved route",
+    "items": [
+     [
+      "Status",
+      "Show “Saved”. Library in the top right returns to the list."
+     ],
+     [
+      "Remove",
+      "Remove opens a confirmation dialog. Keep the entry until confirmed."
+     ]
+    ],
+    "screens": [
+     {
+      "demo": true,
+      "view": "saved",
+      "marks": [
+       [
+        1,
+        164,
+        339,
+        90
+       ],
+       [
+        2,
+        196,
+        766
+       ]
+      ]
+     }
+    ]
+   },
+   {
+    "title": "Offline access",
+    "items": [
+     [
+      "Cached data",
+      "Show only the last successful list for this account. Never mix account caches."
+     ],
+     [
+      "Read only",
+      "Saving and removing are unavailable offline."
+     ],
+     [
+      "Reconnect",
+      "Fetch the latest library and replace the cached list."
+     ]
+    ]
+   },
+   {
+    "title": "Offline library",
+    "items": [
+     [
+      "Offline notice",
+      "Show “Offline” and the last update time. Cached cards are read only."
+     ],
+     [
+      "Reload",
+      "Reload restores the live list. Keep the cached view if still offline."
+     ]
+    ],
+    "screens": [
+     {
+      "demo": true,
+      "view": "offline",
+      "marks": [
+       [
+        1,
+        179,
+        136,
+        90
+       ],
+       [
+        2,
+        196,
+        766
+       ]
+      ]
+     }
+    ]
+   },
+   {
+    "title": "Removal scope",
+    "items": [
+     [
+      "Saved entry only",
+      "Remove only this account’s saved entry. Retain the original route and activity history."
+     ],
+     [
+      "Result",
+      "Update the count on success. On failure, keep the entry and allow another attempt."
+     ]
+    ]
+   },
+   {
+    "title": "Confirm removal",
+    "items": [
+     [
+      "Route name",
+      "Show the route name so the user can verify the selection."
+     ],
+     [
+      "Decision",
+      "Confirm removes the entry. Cancel returns to saved route details."
+     ]
+    ],
+    "screens": [
+     {
+      "demo": true,
+      "view": "confirm",
+      "marks": [
+       [
+        1,
+        195,
+        381
+       ],
+       [
+        2,
+        195,
+        577
+       ]
+      ]
+     }
+    ]
+   },
+   {
+    "title": "Undo rules",
+    "items": [
+     [
+      "Original position",
+      "Restore the original save time, ordering and count on undo."
+     ],
+     [
+      "When undo expires",
+      "Undo expires on leaving the receipt. Saving again creates a new entry."
+     ]
+    ]
+   },
+   {
+    "title": "Removal receipt",
+    "items": [
+     [
+      "Undo",
+      "Show the removed route. Undo restores the entry and returns to the library."
+     ],
+     [
+      "Done",
+      "Done shows the remaining routes. Removing the last one opens the empty library."
+     ]
+    ],
+    "screens": [
+     {
+      "demo": true,
+      "view": "removed",
+      "marks": [
+       [
+        1,
+        195,
+        634
+       ],
+       [
+        2,
+        196,
+        766
+       ]
+      ]
+     }
+    ]
+   },
+   {
+    "title": "Empty states",
+    "items": [
+     [
+      "First visit",
+      "Show the empty library only after a successful load with zero routes."
+     ],
+     [
+      "Network errors",
+      "If loading fails without a cache, offer a retry. Do not show an empty library."
+     ]
+    ]
+   },
+   {
+    "title": "Empty library",
+    "items": [
+     [
+      "Message",
+      "Keep the library title and show “No saved routes” in place of cards."
+     ],
+     [
+      "Explore",
+      "Explore opens a suggested route. The user can save it again."
+     ]
+    ],
+    "screens": [
+     {
+      "demo": true,
+      "view": "empty",
+      "marks": [
+       [
+        1,
+        195,
+        471
+       ],
+       [
+        2,
+        196,
+        766
+       ]
+      ]
+     }
+    ]
+   }
+  ],
+  "art": [
+   {
+    "title": "Route controls",
+    "items": [
+     [
+      "Route detail and save button",
+      2
+     ],
+     [
+      "Disabled save state",
+      4
+     ],
+     [
+      "Failure notice and retry",
+      6
+     ]
+    ]
+   },
+   {
+    "title": "Library",
+    "items": [
+     [
+      "Route thumbnail and card",
+      8
+     ],
+     [
+      "Saved status",
+      10
+     ],
+     [
+      "Offline notice and timestamp",
+      12
+     ]
+    ]
+   },
+   {
+    "title": "Removal and undo",
+    "items": [
+     [
+      "Confirmation dialog",
+      14
+     ],
+     [
+      "Undo action",
+      16
+     ],
+     [
+      "Empty state and exploration",
+      18
+     ]
+    ]
+   }
+  ],
+  "prototype": {
+   "start": "route",
+   "additionalStarts": [
+    "failed",
+    "offline"
+   ],
+   "states": [
+    {
+     "key": "route",
+     "rule": 2,
+     "name": "Route details",
+     "links": [
+      {
+       "key": "save",
+       "layer": "Button",
+       "to": "pending"
+      }
+     ]
+    },
+    {
+     "key": "pending",
+     "rule": 4,
+     "name": "Saving",
+     "links": [
+      {
+       "key": "complete",
+       "after": 0.8,
+       "to": "library"
+      }
+     ]
+    },
+    {
+     "key": "failed",
+     "rule": 6,
+     "name": "Save failed",
+     "links": [
+      {
+       "key": "submit",
+       "layer": "Button",
+       "to": "pending"
+      }
+     ]
+    },
+    {
+     "key": "library",
+     "rule": 8,
+     "name": "My library",
+     "links": [
+      {
+       "key": "submit",
+       "layer": "Card",
+       "to": "saved"
+      }
+     ]
+    },
+    {
+     "key": "saved",
+     "rule": 10,
+     "name": "Saved route",
+     "links": [
+      {
+       "key": "back",
+       "layer": "Back",
+       "to": "library"
+      },
+      {
+       "key": "remove",
+       "layer": "Button",
+       "to": "confirm"
+      }
+     ]
+    },
+    {
+     "key": "offline",
+     "rule": 12,
+     "name": "Offline library",
+     "links": [
+      {
+       "key": "reload",
+       "layer": "Button",
+       "to": "library"
+      }
+     ]
+    },
+    {
+     "key": "confirm",
+     "rule": 14,
+     "name": "Confirm removal",
+     "links": [
+      {
+       "key": "confirm",
+       "layer": "Button",
+       "to": "removed"
+      },
+      {
+       "key": "cancel",
+       "layer": "Secondary",
+       "to": "saved"
+      }
+     ]
+    },
+    {
+     "key": "removed",
+     "rule": 16,
+     "name": "Removal receipt",
+     "links": [
+      {
+       "key": "undo",
+       "layer": "Secondary",
+       "to": "library"
+      },
+      {
+       "key": "done",
+       "layer": "Button",
+       "to": "empty"
+      }
+     ]
+    },
+    {
+     "key": "empty",
+     "rule": 18,
+     "name": "Empty library",
+     "links": [
+      {
+       "key": "explore",
+       "layer": "Button",
+       "to": "route"
+      }
+     ]
+    }
+   ]
+  }
+ }
+]
 function preset(){
- const i=el('preset').selectedIndex, en=i%2
- const d=en?{name:"Trail / 1.0",lang:"en",log:"Saved routes",path:"Explore → Save → Library",rules:[
- {title:"Storage",items:[["Owner","Only you can see your saved routes."],["Duplicates","Save each route once per account."]]},
- {title:"Route details",items:[["Distance","Show the length of the selected route."],["Save","Add to Library. Keep the button active if saving fails."]]},
- {title:"Library",items:[["Remove","Remove the route from Library. Keep the route itself."]]}
- ],art:[{title:"Controls",items:[["Save button",2]]}]}:
- {name:"山径 / 1.0",lang:"zh",log:"新增路线收藏",path:"探索 → 收藏 → 路线库",rules:[
- {title:"收藏规则",items:[["可见范围","收藏的路线仅本人可见。"],["重复收藏","同一账号下，同一条路线只保留一份收藏。"]]},
- {title:"路线详情",items:[["距离","展示当前路线的全程距离。"],["收藏","点击后加入路线库。失败时保留原状态，允许重试。"]]},
- {title:"路线库",items:[["移除","移除收藏后，保留原路线。"]]}
- ],art:[{title:"界面控件",items:[["收藏按钮",2]]}]}
- d.pathTargets=[2,2,3]
- if(i<2)d.rules[1].screens=[{demo:true,marks:[[1,190,476,90],[2,196,766]]}]
+ const i=el('preset').selectedIndex
+ const d=JSON.parse(JSON.stringify(samples[i%2]))
+ if(i>=2){
+   for(const rule of d.rules)delete rule.screens
+   delete d.prototype
+   d.textOnly=true
+ }
  el('data').value=JSON.stringify(d,null,2)
 }
 el('preset').onchange=preset;preset()

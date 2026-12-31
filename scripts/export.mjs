@@ -143,7 +143,7 @@ async function open(tab,url){
   }
   throw Error('Local page failed to load')
 }
-export async function publish(doc,out,screenshot){
+export async function publish(doc,out,screenshot,overview){
   assert(globalThis.WebSocket,'Node 22.4+ required')
   assert(doc?.svg && doc.sectionId && Array.isArray(doc.navigation),'Invalid Section snapshot')
   const exe=browser(),temp=await mkdtemp(join(tmpdir(),'flow-prd-'))
@@ -168,10 +168,38 @@ export async function publish(doc,out,screenshot){
     assert.equal(stats.modules,summary.children,'Navigation mismatch')
     assert.equal(stats.links,summary.links,'Link count mismatch')
     assert.equal(stats.images,summary.images,'Missing prototype bitmap')
-    if(screenshot){
+    const capture=async(path,width,height)=>{
       await wait(1300)
-      const {data}=await tab.send('Page.captureScreenshot',{format:'png'})
-      await writeFile(screenshot,Buffer.from(data,'base64'))
+      const {data}=await tab.send('Page.captureScreenshot',{format:'png',fromSurface:true,
+        captureBeyondViewport:true,clip:{x:0,y:0,width,height,scale:1}})
+      await writeFile(path,Buffer.from(data,'base64'))
+    }
+    if(screenshot){
+      // Pan the illustrated guide slightly so the next heading stays below the fold.
+      if(overview)await tab.evaluate('ty+=48;render()')
+      // Wait out the reader's temporary jump outline without changing the HTML.
+      await tab.evaluate(`(async()=>{
+        const highlight=document.getElementById('highlight')
+        for(let i=0;i<80 && highlight && !highlight.hidden;i++)await new Promise(r=>setTimeout(r,50))
+        if(highlight&&!highlight.hidden)throw Error('Selection outline is still visible')
+      })()`)
+      await capture(screenshot,1440,820)
+    }
+    if(overview){
+      // Render the unmodified exported Section, with the reader chrome outside the shot.
+      const width=1960, height=Math.ceil(width*(doc.height+80)/(doc.width+80))
+      await tab.send('Emulation.setDeviceMetricsOverride',{width,height,deviceScaleFactor:1,mobile:false})
+      await tab.evaluate(`(async()=>{
+        const svg=document.querySelector('#world svg').cloneNode(true)
+        const stage=document.createElement('div')
+        stage.style.cssText='position:fixed;inset:0;z-index:99999;background:#16191c'
+        document.body.append(stage)
+        stage.append(svg)
+        svg.style.cssText='display:block;width:100%;height:100%'
+        svg.setAttribute('viewBox','0 0 ${doc.width+80} ${doc.height+80}')
+        await document.fonts.ready
+      })()`)
+      await capture(overview,width,height)
     }
     await writeFile(out,html)
     return {output:resolve(out),bytes:Buffer.byteLength(html),...stats,fontFallbacks:result.replacements}

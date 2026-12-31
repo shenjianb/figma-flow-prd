@@ -16,7 +16,7 @@ async function preview(browser,lang,mode){
  await page.waitForFunction(()=>!!currentResult||document.querySelector('#message.error'),null,{timeout:35000})
  const result=await page.evaluate(()=>currentResult||{error:document.querySelector('#message').innerText})
  assert(!result.error,result.error)
- assert.equal(result.summary.links,4)
+ assert.equal(result.summary.links,14)
  assert.deepEqual(result.summary.warnings,[])
  console.log(key,result.summary.images,result.summary.links)
  if(mode==='screens')await page.screenshot({path:'artifacts/publish-'+lang+'.png',fullPage:true})
@@ -25,14 +25,14 @@ async function preview(browser,lang,mode){
  await page.setViewportSize({width:1440,height:820})
  await page.goto(url(file))
  await page.locator('#loading').waitFor({state:'detached',timeout:10000})
- assert.equal(await page.locator('.nav-child').count(),4)
- const jump=async i=>{await page.locator('.nav-child').nth(i).click();await page.waitForTimeout(1300)}
+ assert.equal(await page.locator('.nav-child').count(),21)
+ const jump=async i=>{await page.locator('.nav-child').nth(i).click();await page.locator('#highlight').waitFor({state:'hidden'})}
  await jump(1)
  await page.screenshot({path:'artifacts/'+key+'.png'})
  if(mode==='screens'){
-  assert.equal(result.summary.images,1)
+  assert.equal(result.summary.images,9)
  }
- await jump(3)
+ await jump(20)
  await page.locator('#world a[data-link]').last().click({timeout:3500})
  await page.locator('#search').fill(d.rules[1].title)
  assert(await page.locator('#results button').count()>0)

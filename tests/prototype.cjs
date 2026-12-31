@@ -32,8 +32,8 @@ async function check(name){
   assert(hits().every(h=>h.wires.length===1))
   const plan=structuredClone(d.prototype)
   const a=plan.states[0].links[0], next=a.to
-  a.to='pending'
-  plan.states.push({key:'pending',name:'Saving',ui:{title:'Saving',rows:[]},links:[{key:'finish',after:0.8,to:next}]})
+  a.to='test-transition'
+  plan.states.push({key:'test-transition',name:'Saving',ui:{title:'Saving',rows:[]},links:[{key:'finish',after:0.8,to:next}]})
   const update=await ctx.syncPrototype(root.id,plan,d,false)
   assert.equal(update.created.length,1)
   assert.equal(hits()[0].wires[0].actions[0].destinationId,update.created[0])

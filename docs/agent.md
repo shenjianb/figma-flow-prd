@@ -1,5 +1,7 @@
 # Agent 自动模式 · Agent workflow
 
+V2.0 · [按模块读取、更新、比较与交付 JSON · Read, patch and compare modules](v2.md)。每次修改默认先读模块索引，按稳定 ID 局部更新。Read the index before editing and patch only the affected IDs.
+
 [中文首页](../README.md) · [English](../README.en.md) · [SKILL.md](../SKILL.md)
 
 使用者只需将仓库链接交给已授权的 Agent 并提供需求。以下步骤由 Agent 执行。

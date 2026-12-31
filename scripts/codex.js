@@ -20,7 +20,7 @@
   }
   const local=async args=>JSON.parse((await run('node '+repo+'/scripts/flow.mjs '+args)).split(/\r?\n/).at(-1))
   if(options.demo&&!fileKey)return local('demo'+(options.lang==='en'?' --en':''))
-  const environment=await local('doctor')
+  const environment=options.modules?null:await local('doctor')
   if(!fileKey||typeof tools.mcp__codex_apps__figma_use_figma!=='function')
     throw Error('Local checks passed. Connect Figma Design and provide an authorized file or use offline demo.')
   if(!sessionId&&typeof tools.mcp__codex_apps__figma_create_session==='function'){
@@ -33,6 +33,13 @@
     const r=await tools.mcp__codex_apps__figma_use_figma({fileKey,sessionId:options.sessionId,code,description,skillNames:'figma-use,figma-generate-design,figma-add-prototyping'})
     if(r.isError)throw Error(description+' · '+r.content[0].text.slice(0,500))
     return r.content[0].text
+  }
+  if(options.modules){
+    const source=(await read('plugins/flow/code.js')).split('if(typeof __html__')[0]
+    const task=(await read('scripts/modules.mjs')).split('export async function makeRequest')[0].split('export async ')[1]
+    const req={...options.modules,sectionId:options.sectionId}
+    const code=source+'\nreturn await (async '+task+')('+JSON.stringify(req)+')'
+    return JSON.parse(await useFigma(code,req.changes?.length?'Update selected Flow PRD modules':'Read Flow PRD module index or selected scope'))
   }
   const base=repo+'/artifacts/'+name
   const publish=async doc=>{

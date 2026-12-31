@@ -215,6 +215,13 @@ async function verifyViewer(){
   if([...document.fonts].some(f=>f.status==='error'))throw Error('Embedded font failed')
   const all=q=>Array.from(document.querySelectorAll(q))
   const modules=all('.nav-child'),links=all('#world a[data-link]'),images=all('#world image[data-source]')
+  const ui=document.querySelector('#flow-v2')?.shadowRoot
+  if(!ui)throw Error('Missing AI reader')
+  ui.querySelector('#ai').click()
+  const model=JSON.parse(ui.querySelector('textarea').value)
+  if(model.schema!=='flow-prd/2'||model.modules.length!==modules.length||
+    new Set(model.modules.map(m=>m.id)).size!==modules.length)throw Error('Invalid module export')
+  ui.querySelector('#human').click()
   for(const link of DOC.links){
     if(link.target.type==='NODE'&&!DOC.anchors.some(a=>a.id===link.target.value)&&
        !DOC.references.some(a=>a.id===link.target.value))throw Error('Broken link '+link.target.value)

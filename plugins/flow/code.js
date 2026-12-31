@@ -463,6 +463,13 @@ async function generate(d,buildingKit=false){
       }
     }
     await populate(main,names[2],d.rules,false)
+    for(const [i,r] of d.rules.entries()){
+      const dependencies=(r.dependsOn||[]).map(n=>{
+        check(Number.isInteger(n)&&targets[n-1]&&n!==i+1,'Invalid dependency for '+r.title)
+        return targets[n-1].id
+      })
+      if(dependencies.length)targets[i].setSharedPluginData('flow.prd','dependencies',JSON.stringify([...new Set(dependencies)]))
+    }
     if(d.pathTargets){
       const parts=d.path.split('→')
       check(parts.length===d.pathTargets.length,'检查路径 / Check pathTargets')

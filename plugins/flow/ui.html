@@ -81,6 +81,9 @@ const samples=[
        ]
       ]
      }
+    ],
+    "dependsOn": [
+     1
     ]
    },
    {
@@ -94,6 +97,9 @@ const samples=[
       "连续点击",
       "首个请求返回前，后续点击不再提交。"
      ]
+    ],
+    "dependsOn": [
+     1
     ]
    },
    {
@@ -126,6 +132,9 @@ const samples=[
        ]
       ]
      }
+    ],
+    "dependsOn": [
+     3
     ]
    },
    {
@@ -143,6 +152,9 @@ const samples=[
       "写入失败",
       "不增加收藏数量，保留本次操作的路线 ID。"
      ]
+    ],
+    "dependsOn": [
+     3
     ]
    },
    {
@@ -175,6 +187,9 @@ const samples=[
        ]
       ]
      }
+    ],
+    "dependsOn": [
+     5
     ]
    },
    {
@@ -188,6 +203,9 @@ const samples=[
       "刷新",
       "刷新时保留当前可见路线的位置。该路线已移除时显示下一条。"
      ]
+    ],
+    "dependsOn": [
+     1
     ]
    },
    {
@@ -220,6 +238,9 @@ const samples=[
        ]
       ]
      }
+    ],
+    "dependsOn": [
+     7
     ]
    },
    {
@@ -233,6 +254,9 @@ const samples=[
       "返回位置",
       "记录进入详情前的列表位置，返回时恢复。"
      ]
+    ],
+    "dependsOn": [
+     1
     ]
    },
    {
@@ -265,6 +289,9 @@ const samples=[
        ]
       ]
      }
+    ],
+    "dependsOn": [
+     9
     ]
    },
    {
@@ -282,6 +309,9 @@ const samples=[
       "恢复连接",
       "重新拉取路线库，以最新列表替换本地副本。"
      ]
+    ],
+    "dependsOn": [
+     7
     ]
    },
    {
@@ -314,6 +344,9 @@ const samples=[
        ]
       ]
      }
+    ],
+    "dependsOn": [
+     11
     ]
    },
    {
@@ -327,6 +360,9 @@ const samples=[
       "确认结果",
       "成功后更新总数。失败时保留收藏，允许再次确认。"
      ]
+    ],
+    "dependsOn": [
+     1
     ]
    },
    {
@@ -358,6 +394,9 @@ const samples=[
        ]
       ]
      }
+    ],
+    "dependsOn": [
+     13
     ]
    },
    {
@@ -371,6 +410,9 @@ const samples=[
       "结束条件",
       "离开反馈页后结束本次撤销。之后重新收藏按新记录处理。"
      ]
+    ],
+    "dependsOn": [
+     13
     ]
    },
    {
@@ -402,6 +444,9 @@ const samples=[
        ]
       ]
      }
+    ],
+    "dependsOn": [
+     15
     ]
    },
    {
@@ -415,6 +460,9 @@ const samples=[
       "网络异常",
       "加载失败且没有缓存时显示重试提示，避免误报「暂无收藏」。"
      ]
+    ],
+    "dependsOn": [
+     7
     ]
    },
    {
@@ -446,6 +494,9 @@ const samples=[
        ]
       ]
      }
+    ],
+    "dependsOn": [
+     17
     ]
    }
   ],
@@ -695,6 +746,9 @@ const samples=[
        ]
       ]
      }
+    ],
+    "dependsOn": [
+     1
     ]
    },
    {
@@ -708,6 +762,9 @@ const samples=[
       "Repeated taps",
       "Ignore taps while the first request is pending."
      ]
+    ],
+    "dependsOn": [
+     1
     ]
    },
    {
@@ -740,6 +797,9 @@ const samples=[
        ]
       ]
      }
+    ],
+    "dependsOn": [
+     3
     ]
    },
    {
@@ -757,6 +817,9 @@ const samples=[
       "Failure",
       "Keep the count unchanged and retain the route ID for retry."
      ]
+    ],
+    "dependsOn": [
+     3
     ]
    },
    {
@@ -789,6 +852,9 @@ const samples=[
        ]
       ]
      }
+    ],
+    "dependsOn": [
+     5
     ]
    },
    {
@@ -802,6 +868,9 @@ const samples=[
       "Refresh",
       "Keep the visible route in place after refresh. If removed, show the next one."
      ]
+    ],
+    "dependsOn": [
+     1
     ]
    },
    {
@@ -834,6 +903,9 @@ const samples=[
        ]
       ]
      }
+    ],
+    "dependsOn": [
+     7
     ]
    },
    {
@@ -847,6 +919,9 @@ const samples=[
       "Return position",
       "Remember the scroll position before opening details. Restore it on return."
      ]
+    ],
+    "dependsOn": [
+     1
     ]
    },
    {
@@ -879,6 +954,9 @@ const samples=[
        ]
       ]
      }
+    ],
+    "dependsOn": [
+     9
     ]
    },
    {
@@ -896,6 +974,9 @@ const samples=[
       "Reconnect",
       "Fetch the latest library and replace the cached list."
      ]
+    ],
+    "dependsOn": [
+     7
     ]
    },
    {
@@ -928,6 +1009,9 @@ const samples=[
        ]
       ]
      }
+    ],
+    "dependsOn": [
+     11
     ]
    },
    {
@@ -941,6 +1025,9 @@ const samples=[
       "Result",
       "Update the count on success. On failure, keep the entry and allow another attempt."
      ]
+    ],
+    "dependsOn": [
+     1
     ]
    },
    {
@@ -972,6 +1059,9 @@ const samples=[
        ]
       ]
      }
+    ],
+    "dependsOn": [
+     13
     ]
    },
    {
@@ -985,6 +1075,9 @@ const samples=[
       "When undo expires",
       "Undo expires on leaving the receipt. Saving again creates a new entry."
      ]
+    ],
+    "dependsOn": [
+     13
     ]
    },
    {
@@ -1016,6 +1109,9 @@ const samples=[
        ]
       ]
      }
+    ],
+    "dependsOn": [
+     15
     ]
    },
    {
@@ -1029,6 +1125,9 @@ const samples=[
       "Network errors",
       "If loading fails without a cache, offer a retry. Do not show an empty library."
      ]
+    ],
+    "dependsOn": [
+     7
     ]
    },
    {
@@ -1060,6 +1159,9 @@ const samples=[
        ]
       ]
      }
+    ],
+    "dependsOn": [
+     17
     ]
    }
   ],

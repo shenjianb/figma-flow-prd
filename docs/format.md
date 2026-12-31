@@ -7,6 +7,7 @@ Use one object per language. Supply translations yourself or ask the agent to tr
 
 | Field | 中文 | English |
 | --- | --- | --- |
+| rules[].dependsOn | Agent 填写直接依赖的规则砖块初始序号数组，从 1 开始，生成时转换为永久节点 ID | One-based direct prerequisites. Converted to stable Figma block IDs at creation |
 | name | 分区名 | Section title |
 | lang | zh、en、ja、ko 提供分区名预设 | Presets for section headings only |
 | labels | 自定义四个分区标题，可覆盖预设 | Override headings in log, outline, rules, art order |

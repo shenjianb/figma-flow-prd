@@ -58,6 +58,9 @@
             ]
           ]
         }
+      ],
+      "dependsOn": [
+        1
       ]
     },
     {
@@ -71,6 +74,9 @@
           "Repeated taps",
           "Ignore taps while the first request is pending."
         ]
+      ],
+      "dependsOn": [
+        1
       ]
     },
     {
@@ -103,6 +109,9 @@
             ]
           ]
         }
+      ],
+      "dependsOn": [
+        3
       ]
     },
     {
@@ -120,6 +129,9 @@
           "Failure",
           "Keep the count unchanged and retain the route ID for retry."
         ]
+      ],
+      "dependsOn": [
+        3
       ]
     },
     {
@@ -152,6 +164,9 @@
             ]
           ]
         }
+      ],
+      "dependsOn": [
+        5
       ]
     },
     {
@@ -165,6 +180,9 @@
           "Refresh",
           "Keep the visible route in place after refresh. If removed, show the next one."
         ]
+      ],
+      "dependsOn": [
+        1
       ]
     },
     {
@@ -197,6 +215,9 @@
             ]
           ]
         }
+      ],
+      "dependsOn": [
+        7
       ]
     },
     {
@@ -210,6 +231,9 @@
           "Return position",
           "Remember the scroll position before opening details. Restore it on return."
         ]
+      ],
+      "dependsOn": [
+        1
       ]
     },
     {
@@ -242,6 +266,9 @@
             ]
           ]
         }
+      ],
+      "dependsOn": [
+        9
       ]
     },
     {
@@ -259,6 +286,9 @@
           "Reconnect",
           "Fetch the latest library and replace the cached list."
         ]
+      ],
+      "dependsOn": [
+        7
       ]
     },
     {
@@ -291,6 +321,9 @@
             ]
           ]
         }
+      ],
+      "dependsOn": [
+        11
       ]
     },
     {
@@ -304,6 +337,9 @@
           "Result",
           "Update the count on success. On failure, keep the entry and allow another attempt."
         ]
+      ],
+      "dependsOn": [
+        1
       ]
     },
     {
@@ -335,6 +371,9 @@
             ]
           ]
         }
+      ],
+      "dependsOn": [
+        13
       ]
     },
     {
@@ -348,6 +387,9 @@
           "When undo expires",
           "Undo expires on leaving the receipt. Saving again creates a new entry."
         ]
+      ],
+      "dependsOn": [
+        13
       ]
     },
     {
@@ -379,6 +421,9 @@
             ]
           ]
         }
+      ],
+      "dependsOn": [
+        15
       ]
     },
     {
@@ -392,6 +437,9 @@
           "Network errors",
           "If loading fails without a cache, offer a retry. Do not show an empty library."
         ]
+      ],
+      "dependsOn": [
+        7
       ]
     },
     {
@@ -423,6 +471,9 @@
             ]
           ]
         }
+      ],
+      "dependsOn": [
+        17
       ]
     }
   ],

@@ -6,6 +6,10 @@ Turn a feature outline into an editable Figma spec, a clickable prototype and a 
 
 The first draft includes a [playable Figma flow](docs/prototype.md). When the agent revises the spec, it updates the flow and keeps the existing entry link. Manual canvas edits sync on the next Skill run.
 
+**V2.0 · Two views in one HTML file**　Human view opens on the original canvas. Choose **AI** at the top right, select all modules or one scope, then **Copy JSON** or **Download**. Both views work offline without an AI service.
+
+Each block retains its Figma node ID across renames and reordering within the file. Agents can read related modules, inspect dependencies, patch in place and [compare revisions](docs/v2.md). Selecting “Save requests” in the example returns 7 related modules out of 21.
+
 ### How to read the spec
 
 Each block covers one module. Read the business rule first, then see how the screen responds. Text and illustrated blocks alternate in numbered order. As the spec grows, the columns keep their width and extend downward. Each design request links directly to the relevant interaction.
@@ -54,6 +58,8 @@ The 12 modules follow a saved route from the first tap through retry, removal an
 <p align="center"><a href="docs/document-en.png"><img src="docs/document-en.png" width="540" alt="Trail · Full spec, 12 modules"></a></p>
 
 ### 03　The reader’s view
+
+AI view exposes structured rules, source IDs, dependencies and reverse references. Review the scope before copying. Nothing is uploaded automatically. Re-export pre-v2 files once to enable the switch.
 
 Open the downloaded file in a browser. Search for “Undo” or follow the design index to “Removal receipt”. Use the outline, zoom controls and Back to explore. External references retain their original permissions.
 

@@ -16,13 +16,17 @@
 ```sh
 npx --yes esbuild@0.25.12 plugins/adaptive/code.ts plugins/aim/code.ts --outbase=plugins --outdir=plugins --target=es2017 --charset=utf8
 node tests/fixture.cjs
+node scripts/build-viewer.mjs
 node tests/prototype.cjs
 node tests/automatic.mjs
+node tests/v2.mjs
 node tests/preview.cjs
 ```
 
 fixture 检查布局和标记。automatic 用随包 Figma 快照和本地 Chromium 重新生成四份 HTML 与阅读截图，检查内部链接、搜索和分片传输。preview 仅检查手动面板，需要 Playwright，产物位于 artifacts/。
 Run fixture for layout and marker checks. The automatic test regenerates public examples from captured Figma snapshots in a local browser. The optional preview test uses Playwright and writes to artifacts/. Use synthetic data for public fixtures. Never commit customer data.
+
+V2 修改 model.mjs 或 ai-viewer.mjs 后先运行 build-viewer.mjs，提交生成的发布器 ui.html。设置 PLAYWRIGHT_PATH 和 BROWSER_PATH 后，v2.mjs 还会验证浏览器剪贴板与 JSON 下载。Rebuild the embedded viewer after editing the model or AI view. Set PLAYWRIGHT_PATH and BROWSER_PATH to test clipboard and JSON download.
 
 ### 首页成品包 · Sample downloads
 

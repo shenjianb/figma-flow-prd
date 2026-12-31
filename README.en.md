@@ -2,21 +2,16 @@
 
 ![Flow PRD](docs/flow-prd.svg)
 
-Turn a feature outline into an editable Figma spec, a clickable prototype and a single offline HTML file. **No manual Skill or Figma plugin installation.**
+**Flow PRD** turns a feature brief into an editable Figma spec, a [clickable prototype](docs/prototype.md) and an offline HTML file.
 
-The first draft includes a [playable Figma flow](docs/prototype.md). When the agent revises the spec, it updates the flow and keeps the existing entry link. Manual canvas edits sync on the next Skill run.
+**Key features**　Each block covers one module. Numbered markers link screens to rules. The same HTML offers a visual view for people and [JSON](docs/v2.md) for AI.
 
-**V2.0 · Two views in one HTML file**　Human view opens on the original canvas. Choose **AI** at the top right, select all modules or one scope, then **Copy JSON** or **Download**. Both views work offline without an AI service.
+**Best for**　Product, design and engineering teams reviewing flows with multiple states, such as retrying a failed upload or undoing a save.
 
-Each block retains its Figma node ID across renames and reordering within the file. Agents can read related modules, inspect dependencies, patch in place and [compare revisions](docs/v2.md). Selecting “Save requests” in the example returns 7 related modules out of 21.
+<details>
+<summary>Self-assessment · 8.5 / 10</summary>
 
-### How to read the spec
-
-Each block covers one module. Read the business rule first, then see how the screen responds. Text and illustrated blocks alternate in numbered order. As the spec grows, the columns keep their width and extend downward. Each design request links directly to the relevant interaction.
-
-**Best for** product and engineering reviews of features with multiple states, such as saving and removing a route, rescheduling an appointment or retrying an upload. Keep detailed API contracts, database schemas and algorithms in a companion technical document.
-
-**Self-assessment · 8.5 / 10**　The author rated this sample across four equally weighted dimensions.
+　The author rated this sample across four equally weighted dimensions.
 
 | Dimension | Score | Rationale |
 | --- | ---: | --- |
@@ -24,6 +19,8 @@ Each block covers one module. Read the business rule first, then see how the scr
 | Brevity | 9 | Shared rules appear once. The design index links back to them. |
 | Technical clarity | 8 | Write outcomes and UI feedback are separate. API contracts need more detail. |
 | Maintenance | 8 | Modules can change independently. Cross-screen branches still need review. |
+
+</details>
 
 ### Requirements
 

@@ -1,6 +1,6 @@
 ---
 name: figma-flow-prd
-description: Generate and revise multilingual Figma PRDs, create and synchronize clickable Figma prototypes, and export offline HTML. 根据功能框架生成或更新多语言 Figma 策划文档，自动生成或同步可交互原型，支持无原型、瀑布砖块、指针标注、美术索引和本地 HTML 发布。删除功能或重大调整前先备份。单纯制作新 UI 或代码时不触发。
+description: Generate and revise multilingual Figma PRDs, create and synchronize clickable Figma prototypes, and export offline HTML. 根据功能框架生成或更新多语言 Figma 策划文档，自动生成或同步可交互原型，用户说「同步一下最新方案」或 Sync my latest edits 时检查人工改动并同步。支持无原型、瀑布砖块、指针标注、美术索引和本地 HTML 发布。删除功能或重大调整前先备份。单纯制作新 UI 或代码时不触发。
 ---
 
 # Figma 瀑布砖块策划文档
@@ -60,6 +60,8 @@ description: Generate and revise multilingual Figma PRDs, create and synchronize
 4. **原位修改并交付**。核验通过后在原位置修改，保留正式分区及入口链接。复核相关路径并交付正式版与局部备份链接，列明备份范围。用户明确要求另建新版或跳过备份时按其指定执行。
 
 ## 手动调整后的同步
+
+用户说「同步一下最新方案」、人工修改后更新、Sync my latest edits 时，按 [同步执行步骤](docs/manual-sync.md) 使用原 Section 与 scripts/codex.js 的 sync 模式。先只读检测，Agent 核对影响和日志后再应用，验证发布成功才记录基准。不要要求用户整理差异、提供旧编号或执行命令。
 
 用户可在 Figma 中改「序号」文本后用 Adaptive Flow Layout 重排，或在「原型」内选控件用 Annotate Aim 补标。单点修改时保留原生组件、插槽、序号层名及无关标记。每次同步前按原节点 ID 和业务含义核对最新序号，更新 rule、screen 和引用映射，检查标记与同号文字。不得按旧序号覆盖用户重排后的内容。仅调整顺序或标注不触发重大改动备份。
 

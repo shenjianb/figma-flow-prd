@@ -1,6 +1,7 @@
 // Host-independent orchestration. The adapter supplies file reads, Figma access
 // and local publishing. No Figma desktop UI, plugin installation or token.
-async function flowPRD({read, useFigma, publish, data, pageId, sectionId, runId, onSection, scale=1,demo=false,lang='zh',prototype,allowPrune=false}){
+async function flowPRD({track=false,sync,read, useFigma, publish, data, pageId, sectionId, runId, onSection, scale=1,demo=false,lang='zh',prototype,allowPrune=false}){
+  if(sync&&(!sectionId||demo))throw Error('Sync requires an existing sectionId')
   if(demo){
     if(data||sectionId||pageId)throw Error('Demo uses a separate page. Omit data, pageId and sectionId.')
     data=JSON.parse(await read('examples/'+(lang==='en'?'en':'zh')+'-screens.json'))
@@ -86,7 +87,19 @@ async function flowPRD({read, useFigma, publish, data, pageId, sectionId, runId,
   if(!receipt.sectionId)throw Error('Missing Section ID')
   if(onSection)await onSection(receipt)
   let interactive
-  if(plan && !data?.textOnly){
+  const tracking=sync||(track&&!sectionId)
+  let task,checkpoint
+  if(tracking){
+    const source=before(await read('plugins/flow/code.js'),"if(typeof __html__")
+    const helper=source+'\n'+await read('scripts/manual.js')
+    task=async req=>call(helper+(req.apply?'\n'+await read('scripts/prototype.js'):'')+'\nreturn await manualSync('+JSON.stringify(receipt.sectionId)+','+JSON.stringify(req)+')','Check or sync Flow PRD '+receipt.sectionId)
+    if(sync){
+      if(!sync.apply)return task({})
+      interactive=(await task({...sync,allowPrune,plan:plan===true?undefined:plan})).interactive
+      if(interactive)receipt.pageId=interactive.pageId
+    }
+  }
+  if(!sync && plan && !data?.textOnly){
     const source=before(await read('plugins/flow/code.js'),"if(typeof __html__")
     const context=data?{lang:data.lang,name:data.name,path:data.path,font:data.font,industry:data.industry,palette:data.palette}:{}
     const args=JSON.stringify([receipt.sectionId,plan,context,allowPrune===true])
@@ -113,6 +126,7 @@ async function flowPRD({read, useFigma, publish, data, pageId, sectionId, runId,
     if(end<payload.length&&/[\uD800-\uDBFF]/.test(payload[end-1]))end--
     return {payload:payload.slice(offset,end),sum,total:payload.length,offset}
   }
+  if(task)checkpoint=(await task({})).token
   let content='',expected
   do{
     const args=JSON.stringify([receipt.sectionId,scale,content.length])
@@ -127,6 +141,7 @@ async function flowPRD({read, useFigma, publish, data, pageId, sectionId, runId,
   if(data?.lang)doc.lang=data.lang
   if(doc.sectionId!==receipt.sectionId||doc.warnings.length)throw Error('Verify Section: '+doc.warnings.join(' / '))
   const result=await publish(doc,receipt)
+  if(task)await task({commit:checkpoint})
   return {sectionId:receipt.sectionId,pageId:receipt.pageId,interactive,reused:!!receipt.reused,markers:receipt.markers,designFont:receipt.fontInfo,...result}
 }
 if(typeof module!=='undefined')module.exports=flowPRD

@@ -27,8 +27,12 @@
 | 你要做什么 | 需要什么 |
 | --- | --- |
 | 阅读下载的 HTML | 浏览器即可，无需 Figma 账号 |
-| 生成方案和原型 | Agent 能读取仓库，已授权 Figma MCP，能执行 Figma Plugin API 并写入目标设计文件。使用参考稿还需相应读取权限 |
+| Agent 生成或同步 | 商用最低 [Professional + Full 席位](https://help.figma.com/hc/en-us/articles/360039960434-Compare-and-manage-seats-in-Figma)，也支持 Education。需文件编辑权，Agent 能读取仓库并连接[远程 Figma MCP](https://developers.figma.com/docs/figma-mcp-server/write-to-canvas/) |
 | 自动导出并验证 HTML | Agent 能运行本地命令，有 Node.js 22.4+ 和 Chrome、Edge 或 Chromium |
+
+**自己改**　改文案、重排砖块、补标注、用插件重新导出 HTML，无需 Agent。
+
+**让 Agent 同步**　改了业务规则、页面或交互后，说「同步一下最新方案」。Agent 核对关联模块、更新原型与日志，重新导出 HTML。旧文件不会自动更新。
 
 **一键体验**　把「体验 https://github.com/shenjianb/figma-flow-prd 」发给 Agent。有已授权的演示文件时会新建独立页面，否则用随包快照生成离线样例。
 

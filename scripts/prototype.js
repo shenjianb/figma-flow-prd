@@ -1,6 +1,6 @@
 // Runs inside Figma, alongside the portable Flow drawing helpers.
 // One page-level frame per state. Only tagged children belong to the synchronizer.
-async function syncPrototype(sectionId, plan, context, allowPrune) {
+async function syncPrototype(sectionId, plan, context, allowPrune, refresh) {
   const root=await figma.getNodeByIdAsync(sectionId)
   check(root && root.type==='SECTION','Missing PRD Section')
   let page=root.parent
@@ -73,8 +73,10 @@ async function syncPrototype(sectionId, plan, context, allowPrune) {
     return list[0]
   }
   try{
+    plan={...plan,states:plan.states.map(s=>({...s}))}
     for(const s of plan.states){
       const f=frames.get(s.key)
+      if(f&&refresh&&!refresh.includes(s.key))continue
       const controls=f?f.children.filter(n=>owned(n)&&get(n,'action')):[]
       const hits=index(controls,n=>get(n,'action'))
       const visual=f&&f.children.find(n=>owned(n)&&get(n,'visual'))
@@ -96,6 +98,7 @@ async function syncPrototype(sectionId, plan, context, allowPrune) {
         }
         check(src && src.type==='FRAME','Missing PRD screen for '+s.key)
         check(src.visible && src.opacity!==0,'Hidden screen '+s.key)
+        s.frameId=src.id
         image=src.clone()
         staging.appendChild(image)
         for(const n of [...image.children])if(n.name==='AnnotateAim')n.remove()

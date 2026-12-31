@@ -27,8 +27,12 @@
 | Task | What you need |
 | --- | --- |
 | Read a downloaded file | A browser. No Figma account required. |
-| Create a spec and prototype | An agent with repository access and authorized Figma MCP access that can run the Figma Plugin API. You need edit access to the target design file and read access to any reference designs. |
+| Generate or sync with an agent | Commercial use requires [Professional or higher with a Full seat](https://help.figma.com/hc/en-us/articles/360039960434-Compare-and-manage-seats-in-Figma). Education is also supported. You need file edit access and an agent with repository access and [remote Figma MCP](https://developers.figma.com/docs/figma-mcp-server/write-to-canvas/). |
 | Export and verify HTML | An agent that can run local commands with Node.js 22.4+ and Chrome, Edge or Chromium. |
+
+**Do it yourself**　Edit copy, reorder blocks, add markers or export HTML again with the plugin.
+
+**Ask your agent**　After changing rules, screens or interactions, say “Sync my latest edits.” The agent checks related modules, updates the prototype and change log, and exports fresh HTML. Existing downloads stay unchanged.
 
 **Try it** · Tell your agent “Try https://github.com/shenjianb/figma-flow-prd”. With an authorized demo file it creates a new Figma page. Otherwise it renders a local sample from a saved snapshot.
 

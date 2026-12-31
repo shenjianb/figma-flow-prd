@@ -51,7 +51,7 @@
     await tools.apply_patch('*** Begin Patch\n*** Delete File: '+file+'\n*** End Patch')
     return report
   }
-  const delivered=await flow({...options,data,onSection,read,useFigma,publish})
+  const delivered=await flow({track:true,...options,data,onSection,read,useFigma,publish})
   const start=delivered.interactive?.startId
   const prototypeUrl=start?'https://www.figma.com/proto/'+fileKey+'/Flow-PRD?node-id='+start.replace(':','-')+'&starting-point-node-id='+start.replace(':','-'):undefined
   return {...delivered,prototypeUrl,environment:{node:environment.node,local:true},url:'https://www.figma.com/design/'+fileKey+'?node-id='+delivered.sectionId.replace(':','-')}

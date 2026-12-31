@@ -32,7 +32,7 @@ for(const name of ['en-screens','zh-screens','zh-text','en-text']){
     publish:async snapshot=>{
       assert.deepEqual(snapshot,{...doc,lang:data.lang})
       return publish(snapshot,'examples/'+name+'.html','docs/'+name+'.png',
-        name.endsWith('screens')?'docs/document-'+data.lang+'.png':undefined)
+        name.endsWith('screens')?'artifacts/document-'+data.lang+'.png':undefined)
     }
   })
   assert.equal(result.modules,21)

@@ -49,9 +49,9 @@ Each marker points to the rule with the same number. Without source screens, the
 
 ### 02　The full spec
 
-The Trail sample alternates **9 text blocks and 9 annotated screens**. Follow blocks 13–16 to see what removal affects, the confirmation dialog, the undo rule and the final receipt. The change log sits on the left and three groups of design requests sit on the right.
+This extended Trail example combines saved routes and trip planning. **21 text blocks alternate with 21 annotated screens** in a fixed-width column. The next block starts wherever space opens beneath a shorter one. Click the image to zoom in.
 
-![Full Trail spec with 18 staggered modules flowing down the page](docs/document-en.png)
+![Full Trail spec with 42 staggered modules flowing down the page](docs/document-en.png)
 
 ### 03　The reader’s view
 

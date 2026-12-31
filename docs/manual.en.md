@@ -41,6 +41,8 @@ Otherwise return importable JSON following examples/en-text.json for each langua
 
 ### 2　Arrange modules
 
+After automatic generation, you can still reorder modules manually. Edit the text of 序号 inside 导航2级-序号&标题. Keep layer names and use unique, consecutive numbers starting at 1. For example, move 5 to 2 by shifting 2–4 to 3–5. Check the prototype mapping on the next sync. Export HTML again to reflect the changes.
+
 Select the frame named **瀑布容器(FlowLayout)** and run **Adaptive flow layout → Arrange**. Start with 60 px gaps, 20 px padding and automatic height. Read by numeric heading, top to bottom and left to right within a row. Screens stack beside long rules or wrap beside short ones. After edits, select the generated section and click **Adaptive Flow Layout** in Flow PRD to refresh its height.
 
 ![Packed modules](flow-en.png)

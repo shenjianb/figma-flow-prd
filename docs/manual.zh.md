@@ -40,6 +40,8 @@ Figma 需要能加载 **Noto Sans SC Regular 和 Bold**。发布器内置这款�
 
 ### 2　瀑布排列
 
+自动生成后仍可手动重排。只改「导航2级-序号&标题」下「序号」的文本值，保留图层名，从 1 起连续编号。例如把第 5 块移到第 2 位，原第 2 至 4 块顺延为 3 至 5。下次同步原型时核对页面映射，重新导出 HTML 才会反映新顺序。
+
 选中「瀑布容器(FlowLayout)」，运行 **Adaptive flow layout → Arrange**。推荐水平、垂直间距 60，四边 20，开启 Auto height。长规则优先将原型纵排，短规则用单层 Horizontal + Wrap。按标题「序号」从上到下、同排从左到右读。改稿后在 Flow PRD 里选中整个生成的 Section 再点 **Adaptive Flow Layout**，同步外框高度。
 
 ![图文混排与紧凑排列](flow-zh.png)

@@ -49,7 +49,7 @@ async function syncPrototype(sectionId, plan, context, allowPrune) {
     if((s.links||[]).some(a=>exits.has(a.to)))exits.add(s.key)
   for(const k of states.keys())check(seen.has(k)&&exits.has(k),'Unreachable or trapped state '+k)
   const obsolete=old.filter(n=>!states.has(get(n,'state')))
-  check(!obsolete.length || allowPrune,'Back up both documents before retiring states, then set allowPrune')
+  check(!obsolete.length || allowPrune,'Back up affected blocks and related prototype states before retiring states, then set allowPrune')
   const config={...((saved&&saved.context)||{}),...context}
   const main=root.children.find(n=>n.name==='规则区')
   if(!config.lang)config.lang='zh'
@@ -149,7 +149,7 @@ async function syncPrototype(sectionId, plan, context, allowPrune) {
         hits.delete(a.key)
       }
       for(const h of hits.values())await interaction(h)
-      check(!hits.size||allowPrune,'Back up before removing actions, then set allowPrune')
+      check(!hits.size||allowPrune,'Back up affected blocks and related prototype states before removing actions, then set allowPrune')
       prepared.push({s,f,visual,image,links,stale:[...hits.values()]})
     }
     const json=JSON.stringify({plan,context:config})
